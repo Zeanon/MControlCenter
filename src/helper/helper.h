@@ -82,22 +82,22 @@ public slots:
     [[nodiscard]] int getUserMode() const;
     [[nodiscard]] int getFanMode() const;
     // Typed EC operations. Raw EC addresses are intentionally not exposed over D-Bus.
-    Q_NOREPLY void setBatteryThreshold(int value);
-    Q_NOREPLY void setKeyboardBacklightMode(bool enabled);
+    [[nodiscard]] bool setBatteryThreshold(int value);
+    [[nodiscard]] bool setKeyboardBacklightMode(bool enabled);
     [[nodiscard]] bool toggleKeyboardBacklightMode(const bool forceUpdate = false);
-    Q_NOREPLY void setKeyboardBrightness(int value);
-    Q_NOREPLY void setUsbPowerShareState(bool enabled);
-    Q_NOREPLY void setFnMetaSwapState(bool enabled);
-    Q_NOREPLY void setCoolerBoostState(bool enabled);
-    Q_NOREPLY void setTurboMode(bool enabled);
-    Q_NOREPLY void setUserMode(int mode);
+    [[nodiscard]] bool setKeyboardBrightness(int value);
+    [[nodiscard]] bool setUsbPowerShareState(bool enabled);
+    [[nodiscard]] bool setFnMetaSwapState(bool enabled);
+    [[nodiscard]] bool setCoolerBoostState(bool enabled);
+    [[nodiscard]] bool setTurboMode(bool enabled);
+    [[nodiscard]] bool setUserMode(int mode);
     [[nodiscard]] bool setFanSettings(
         const QList<int> &fan1Speed,
         const QList<int> &fan2Speed,
         const QList<int> &fan1Temp,
         const QList<int> &fan2Temp
     );
-    Q_NOREPLY void setFanModeAdvanced(bool enabled);
+    [[nodiscard]] bool setFanModeAdvanced(bool enabled);
     [[nodiscard]] bool isEcModuleLoaded() const;
     [[nodiscard]] bool isAcpiEc() const;
     [[nodiscard]] bool isEcSys() const;

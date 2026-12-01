@@ -511,6 +511,7 @@ void MainWindow::updateFan2Speed() const {
     if (speed.has_value()) {
         ui->fan2ValueLabel->setVisible(true);
         ui->fan2Label->setVisible(true);
+        ui->fanControlTabWidget->setTabEnabled(1, true);
         if (speed.value() > 0)
             ui->fan2ValueLabel->setText(intToQString(speed.value()) + " " + tr("rpm"));
         else

@@ -136,6 +136,7 @@ private:
     ) const;
     QVector<int> intList(const QVariantMap &snapshot, const char *key) const;
     void printError(const QDBusError &error) const;
+    [[nodiscard]] bool callBool(const char *method, const QVariant &arg) const;
 
 private slots:
     void onMetricsChanged(const QVariantMap &snapshot);

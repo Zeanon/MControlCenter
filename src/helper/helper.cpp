@@ -94,14 +94,15 @@ namespace {
         return values;
     }
 
-    static inline bool writeBit(ReadWrite &rw, const uint8_t address, const uint8_t bit, const bool enabled) {
+    // Returns true on success (also if nothing had to change); `changed` tells whether a write happened.
+    static inline bool writeBit(ReadWrite &rw, const uint8_t address, const uint8_t bit, const bool enabled, bool &changed) {
         const uint8_t current = readValue(ecData(), address);
         const uint8_t new_value = enabled ? current | bit : current & ~bit;
-        if (new_value != current) {
-            rw.writeToFile(address, new_value);
+        changed = false;
+        if (new_value == current)
             return true;
-        }
-        return false;
+        changed = true;
+        return rw.writeToFile(address, new_value);
     }
 
     static bool isValidSettings(
@@ -118,27 +119,20 @@ namespace {
             );
     }
 
-    static inline void writeSettings(ReadWrite &rw, const QList<int> &values, const int expectedSize,
+    static inline bool writeSettings(ReadWrite &rw, const QList<int> &values, const int expectedSize,
                     const uint8_t startAddress) {
-        if (
-            values.size() != expectedSize ||
-            std::any_of(
-                values.cbegin(),
-                values.cend(),
-                [](int value) {
-                    return value < 0 || value > 255;
-                }
-            )
-        ) {
+        if (!isValidSettings(values, expectedSize)) {
             fprintf(stderr, "Fan settings out of range (0-255) or wrong size\n");
-            return;
+            return false;
         }
+        bool ok = true;
         for (int i = 0; i < values.size(); ++i) {
             const uint8_t current = readValue(ecData(), startAddress + i);
             const uint8_t new_value = static_cast<uint8_t>(values.at(i));
-            if (current != new_value)
-                rw.writeToFile(startAddress + i, new_value);
+            if (current != new_value && !rw.writeToFile(startAddress + i, new_value))
+                ok = false;
         }
+        return ok;
     }
 }
 
@@ -355,21 +349,25 @@ int Helper::getFanMode() const {
     }
 }
 
-void Helper::setBatteryThreshold(const int value) {
+bool Helper::setBatteryThreshold(const int value) {
     if (value < 0 || value > 100) {
         fprintf(stderr, "Battery threshold out of range (0-100)\n");
-        return;
+        return false;
     }
     const uint8_t new_value = value | 0x80;
-    if (new_value != readValue(ecData(), batteryThresholdAddress)) {
-        rw.writeToFile(batteryThresholdAddress, new_value);
-        checkStatusChanges();
-    }
+    if (new_value == readValue(ecData(), batteryThresholdAddress))
+        return true;
+    const bool ok = rw.writeToFile(batteryThresholdAddress, new_value);
+    checkStatusChanges();
+    return ok;
 }
 
-void Helper::setKeyboardBacklightMode(const bool enabled) {
-    if (writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enabled))
+bool Helper::setKeyboardBacklightMode(const bool enabled) {
+    bool changed = false;
+    const bool ok = writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enabled, changed);
+    if (changed)
         checkStatusChanges();
+    return ok;
 }
 
 bool Helper::toggleKeyboardBacklightMode(const bool forceUpdate) {
@@ -378,77 +376,93 @@ bool Helper::toggleKeyboardBacklightMode(const bool forceUpdate) {
         return getKeyboardBacklightMode();
     }
     const bool enable = !getKeyboardBacklightMode();
-    writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable);
+    bool changed = false;
+    writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable, changed);
     checkStatusChanges();
     return enable;
 }
 
-void Helper::setKeyboardBrightness(const int value) {
+bool Helper::setKeyboardBrightness(const int value) {
     if (value < 0 || value > keyboardBacklightMaxState) {
         fprintf(stderr, "Keyboard brightness out of range (0-3)\n");
-        return;
+        return false;
     }
     const uint8_t new_value = keyboardBacklightBaseState | value;
-    if (new_value != readValue(ecData(), keyboardBacklightAddress)) {
-        rw.writeToFile(keyboardBacklightAddress, new_value);
-        checkStatusChanges();
-    }
+    if (new_value == readValue(ecData(), keyboardBacklightAddress))
+        return true;
+    const bool ok = rw.writeToFile(keyboardBacklightAddress, new_value);
+    checkStatusChanges();
+    return ok;
 }
 
-void Helper::setUsbPowerShareState(const bool enabled) {
-    if (writeBit(rw, usbPowerShareAddress, usbPowerShareBit, enabled))
+bool Helper::setUsbPowerShareState(const bool enabled) {
+    bool changed = false;
+    const bool ok = writeBit(rw, usbPowerShareAddress, usbPowerShareBit, enabled, changed);
+    if (changed)
         checkStatusChanges();
+    return ok;
 }
 
-void Helper::setFnMetaSwapState(const bool enabled) {
-    if (writeBit(rw, fnMetaSwapAddress, fnMetaSwapBit, enabled))
+bool Helper::setFnMetaSwapState(const bool enabled) {
+    bool changed = false;
+    const bool ok = writeBit(rw, fnMetaSwapAddress, fnMetaSwapBit, enabled, changed);
+    if (changed)
         checkStatusChanges();
+    return ok;
 }
 
-void Helper::setCoolerBoostState(const bool enabled) {
-    if (writeBit(rw, coolerBoostAddress, coolerBoostBit, enabled))
+bool Helper::setCoolerBoostState(const bool enabled) {
+    bool changed = false;
+    const bool ok = writeBit(rw, coolerBoostAddress, coolerBoostBit, enabled, changed);
+    if (changed)
         checkStatusChanges();
+    return ok;
 }
 
-void Helper::setTurboMode(const bool enabled) {
+bool Helper::setTurboMode(const bool enabled) {
     const uint8_t current = readValue(ecData(), shiftModeAddress);
-    if (enabled && current == shiftModePerformance) {
-        rw.writeToFile(shiftModeAddress, shiftModeTurbo);
-        checkStatusChanges();
-    } else if (!enabled && current == shiftModeTurbo) {
-        rw.writeToFile(shiftModeAddress, shiftModePerformance);
-        checkStatusChanges();
-    }
+    uint8_t new_value;
+    if (enabled && current == shiftModePerformance)
+        new_value = shiftModeTurbo;
+    else if (!enabled && current == shiftModeTurbo)
+        new_value = shiftModePerformance;
+    else
+        return true;
+    const bool ok = rw.writeToFile(shiftModeAddress, new_value);
+    checkStatusChanges();
+    return ok;
 }
 
-void Helper::setUserMode(const int mode) {
+bool Helper::setUserMode(const int mode) {
     uint8_t shiftMode = 0;
     uint8_t fanMode = fanModeAuto;
     switch (static_cast<UserMode>(mode)) {
-        case UserMode::Turbo: // turbo
+        case UserMode::Turbo:
             shiftMode = shiftModeTurbo;
             break;
-        case UserMode::Performance: // performance
+        case UserMode::Performance:
             shiftMode = shiftModePerformance;
             break;
-        case UserMode::Balanced: // balanced
+        case UserMode::Balanced:
             shiftMode = shiftModeBalanced;
             break;
-        case UserMode::Silent: // silent
+        case UserMode::Silent:
             shiftMode = shiftModeBalanced;
             fanMode = fanModeSilent;
             break;
-        case UserMode::Eco: // eco silent
+        case UserMode::Eco:
             shiftMode = shiftModeEco;
             fanMode = fanModeSilent;
             break;
         default:
-            return;
+            fprintf(stderr, "Invalid user mode\n");
+            return false;
     }
-    rw.writeToFile(shiftModeAddress, shiftMode);
+    bool ok = rw.writeToFile(shiftModeAddress, shiftMode);
     if (readValue(rw.readFromFile(), fanModeAddress) != fanModeAdvanced)
-        rw.writeToFile(fanModeAddress, fanMode);
+        ok = rw.writeToFile(fanModeAddress, fanMode) && ok;
     checkStatusChanges();
+    return ok;
 }
 
 bool Helper::setFanSettings(
@@ -466,29 +480,18 @@ bool Helper::setFanSettings(
     }
 
     // Alle vier Kurven schreiben.
-    writeSettings(rw, fan1Speed,
-                  fanSpeedSettingsCount,
-                  fan1SpeedSettingStartAddress);
-
-    writeSettings(rw, fan2Speed,
-                  fanSpeedSettingsCount,
-                  fan2SpeedSettingStartAddress);
-
-    writeSettings(rw, fan1Temp,
-                  fanTempSettingsCount,
-                  fan1TempSettingStartAddress);
-
-    writeSettings(rw, fan2Temp,
-                  fanTempSettingsCount,
-                  fan2TempSettingStartAddress);
+    bool ok = writeSettings(rw, fan1Speed, fanSpeedSettingsCount, fan1SpeedSettingStartAddress);
+    ok = writeSettings(rw, fan2Speed, fanSpeedSettingsCount, fan2SpeedSettingStartAddress) && ok;
+    ok = writeSettings(rw, fan1Temp, fanTempSettingsCount, fan1TempSettingStartAddress) && ok;
+    ok = writeSettings(rw, fan2Temp, fanTempSettingsCount, fan2TempSettingStartAddress) && ok;
 
     // Status nur einmal aktualisieren.
     checkStatusChanges();
 
-    return true;
+    return ok;
 }
 
-void Helper::setFanModeAdvanced(const bool enabled) {
+bool Helper::setFanModeAdvanced(const bool enabled) {
     const uint8_t current = readValue(ecData(), fanModeAddress);
     uint8_t new_value;
     if (enabled) {
@@ -497,10 +500,11 @@ void Helper::setFanModeAdvanced(const bool enabled) {
         const UserMode userMode = static_cast<UserMode>(getUserMode());
         new_value = (userMode == UserMode::Silent || userMode == UserMode::Eco) ? fanModeSilent : fanModeAuto;
     }
-    if (current != new_value) {
-        rw.writeToFile(fanModeAddress, new_value);
-        checkStatusChanges();
-    }
+    if (current == new_value)
+        return true;
+    const bool ok = rw.writeToFile(fanModeAddress, new_value);
+    checkStatusChanges();
+    return ok;
 }
 
 bool Helper::isEcModuleLoaded() const {
@@ -530,14 +534,20 @@ bool Helper::isEcSys() const {
 }
 
 bool Helper::loadEcModule() {
-    auto *process = new QProcess();
-    process->start("sh", QStringList() << "-c" << "/usr/sbin/modprobe ec_sys write_support=1 2>&1");
-    process->waitForFinished(1000);
-    if (QByteArray output = process->readAllStandardOutput(); output != "")
-        fprintf(stderr, "%s", qPrintable(output));
-    if (isEcModuleLoaded())
-        return true;
-    return false;
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start("/usr/sbin/modprobe", QStringList() << "ec_sys" << "write_support=1");
+    if (!process.waitForFinished(10000)) {
+        fprintf(stderr, "modprobe ec_sys timed out\n");
+        process.kill();
+        process.waitForFinished(1000);
+    } else if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+        fprintf(stderr, "modprobe ec_sys failed with exit code %d\n", process.exitCode());
+    }
+    const QByteArray output = process.readAllStandardOutput();
+    if (!output.isEmpty())
+        fprintf(stderr, "%s", output.constData());
+    return isEcModuleLoaded();
 }
 
 void Helper::startMonitoring() {
@@ -564,6 +574,7 @@ void Helper::stopMonitoring() {
         return;
     
     statusTimer->stop();
+    statusTimer->deleteLater();
     statusTimer = nullptr;
 }
 

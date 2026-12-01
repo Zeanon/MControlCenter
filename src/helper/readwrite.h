@@ -25,7 +25,7 @@ class ReadWrite {
 public:
     ReadWrite();
     QByteArray readFromFile() const;
-    void writeToFile(const uint8_t pos, const uint8_t value) const;
+    [[nodiscard]] bool writeToFile(const uint8_t pos, const uint8_t value) const;
     bool useAcpiEc() const;
     bool useEcSys() const;
     bool isAcpiEc() const;

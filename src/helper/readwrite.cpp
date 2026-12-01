@@ -34,12 +34,14 @@ QByteArray ReadWrite::readFromFile() const {
     return {};
 }
 
-void ReadWrite::writeToFile(const uint8_t pos, const uint8_t value) const {
+bool ReadWrite::writeToFile(const uint8_t pos, const uint8_t value) const {
     std::ofstream file(ioFile.toStdString(), std::ios::in | std::ios::out | std::ios::binary);
-    if (file.is_open()) {
-        file.seekp(pos);
-        file << value;
-    }
+    if (!file.is_open())
+        return false;
+    file.seekp(pos);
+    file << value;
+    file.flush();
+    return file.good();
 }
 
 bool ReadWrite::useAcpiEc() const {

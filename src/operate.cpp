@@ -324,65 +324,55 @@ QVector<int> Operate::getFan2TempSettings() const {
 }
 
 
-void Operate::setBatteryThreshold(const uint8_t value) const {
-    if (!iface) return;
+bool Operate::callBool(const char *method, const QVariant &arg) const {
+    if (!iface)
+        return false;
+    const QDBusReply<bool> reply = iface->call(method, arg);
+    if (!reply.isValid()) {
+        printError(reply.error());
+        return false;
+    }
+    if (!reply.value())
+        fprintf(stderr, "Helper rejected call to %s\n", method);
+    return reply.value();
+}
 
-    iface->call("setBatteryThreshold", value);
-    printError(iface->lastError());
+void Operate::setBatteryThreshold(const uint8_t value) const {
+    (void) callBool("setBatteryThreshold", value);
 }
 
 void Operate::setKeyboardBacklightMode(const uint8_t value) const {
-    if (!iface) return;
-
-    iface->call("setKeyboardBacklightMode", value != 0);
-    printError(iface->lastError());
+    (void) callBool("setKeyboardBacklightMode", value != 0);
 }
 
 void Operate::setKeyboardBrightness(const uint8_t value) const {
-    if (!iface) return;
-
-    iface->call("setKeyboardBrightness", value);
-    printError(iface->lastError());
+    (void) callBool("setKeyboardBrightness", value);
 }
 
 void Operate::setUsbPowerShareState(const bool enabled) const {
-    if (!iface) return;
-
-    Settings::setValue("Settings/UsbPowerShare", enabled);
-    iface->call("setUsbPowerShareState", enabled);
-    printError(iface->lastError());
+    if (callBool("setUsbPowerShareState", enabled))
+        Settings::setValue("Settings/UsbPowerShare", enabled);
 }
 
 void Operate::setFnMetaSwapState(const bool enabled) const {
-    if (!iface) return;
-
-    Settings::setValue("Settings/FnMetaSwap", enabled);
-    iface->call("setFnMetaSwapState", enabled);
-    printError(iface->lastError());
+    if (callBool("setFnMetaSwapState", enabled))
+        Settings::setValue("Settings/FnMetaSwap", enabled);
 }
 
 void Operate::setCoolerBoostState(const bool enabled) const {
-    if (!iface) return;
-
-    iface->call("setCoolerBoostState", enabled);
-    printError(iface->lastError());
+    (void) callBool("setCoolerBoostState", enabled);
 }
 
 void Operate::setTurboMode(const bool enabled) const {
-    if (!iface) return;
-
-    Settings::setValue("Settings/TurboMode", enabled);
-    iface->call("setTurboMode", enabled);
-    printError(iface->lastError());
+    if (callBool("setTurboMode", enabled))
+        Settings::setValue("Settings/TurboMode", enabled);
 }
 
 void Operate::setUserMode(const UserMode userMode) const {
-    if (!iface) return;
     if (userMode == UserMode::Unknown) return;
 
-    Settings::setValue("Settings/UserMode", userMode);
-    iface->call("setUserMode", static_cast<int>(userMode));
-    printError(iface->lastError());
+    if (callBool("setUserMode", static_cast<int>(userMode)))
+        Settings::setValue("Settings/UserMode", userMode);
 }
 
 void Operate::setFanSettings(
@@ -435,11 +425,8 @@ void Operate::setFanSettings(
 }
 
 void Operate::setFanModeAdvanced(const bool enabled) const {
-    if (!iface) return;
-
-    Settings::setValue("Settings/fanModeAdvanced", enabled);
-    iface->call("setFanModeAdvanced", enabled);
-    printError(iface->lastError());
+    if (callBool("setFanModeAdvanced", enabled))
+        Settings::setValue("Settings/fanModeAdvanced", enabled);
 }
 
 
@@ -466,25 +453,21 @@ void Operate::loadSettings() const {
 
     bool hasFanSettings = false;
 
-    if (Settings::isValueExist("Settings/fan1SpeedSettings")) {
-        fan1Speed = Settings::getValueVector("Settings/fan1SpeedSettings");
+    // Keep the device values for any curve whose stored setting is missing or corrupt.
+    const auto loadVector = [&hasFanSettings](const char *key, QVector<int> &target) {
+        if (!Settings::isValueExist(key))
+            return;
+        const QVector<int> stored = Settings::getValueVector(key);
+        if (stored.isEmpty())
+            return;
+        target = stored;
         hasFanSettings = true;
-    }
+    };
 
-    if (Settings::isValueExist("Settings/fan2SpeedSettings")) {
-        fan2Speed = Settings::getValueVector("Settings/fan2SpeedSettings");
-        hasFanSettings = true;
-    }
-
-    if (Settings::isValueExist("Settings/fan1TempSettings")) {
-        fan1Temp = Settings::getValueVector("Settings/fan1TempSettings");
-        hasFanSettings = true;
-    }
-
-    if (Settings::isValueExist("Settings/fan2TempSettings")) {
-        fan2Temp = Settings::getValueVector("Settings/fan2TempSettings");
-        hasFanSettings = true;
-    }
+    loadVector("Settings/fan1SpeedSettings", fan1Speed);
+    loadVector("Settings/fan2SpeedSettings", fan2Speed);
+    loadVector("Settings/fan1TempSettings", fan1Temp);
+    loadVector("Settings/fan2TempSettings", fan2Temp);
 
     if (hasFanSettings) {
         setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
