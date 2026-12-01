@@ -227,10 +227,8 @@ QString Operate::getModelName() const {
     return value(staticSnapshot, "modelName").toString();
 }
 
-uint8_t Operate::getBatteryCharge() const {
-    return static_cast<uint8_t>(
-        value(metricsSnapshot, "batteryCharge", 0).toInt()
-    );
+int Operate::getBatteryCharge() const {
+    return value(metricsSnapshot, "batteryCharge", -1).toInt();
 }
 
 ChargingState Operate::getChargingStatus() const {

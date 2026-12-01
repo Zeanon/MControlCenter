@@ -130,10 +130,8 @@ namespace {
                 }
             )
         ) {
-            throw QDBusError(
-                QDBusError::Failed,
-                QStringLiteral("Value out of range (0-255)")
-            );
+            fprintf(stderr, "Fan settings out of range (0-255) or wrong size\n");
+            return;
         }
         for (int i = 0; i < values.size(); ++i) {
             const uint8_t current = readValue(ecData(), startAddress + i);
@@ -358,11 +356,10 @@ int Helper::getFanMode() const {
 }
 
 void Helper::setBatteryThreshold(const int value) {
-    if (value < 0 || value > 100)
-        throw QDBusError(
-            QDBusError::Failed,
-            QStringLiteral("Value out of range (0-100)")
-        );
+    if (value < 0 || value > 100) {
+        fprintf(stderr, "Battery threshold out of range (0-100)\n");
+        return;
+    }
     const uint8_t new_value = value | 0x80;
     if (new_value != readValue(ecData(), batteryThresholdAddress)) {
         rw.writeToFile(batteryThresholdAddress, new_value);
@@ -376,11 +373,10 @@ void Helper::setKeyboardBacklightMode(const bool enabled) {
 }
 
 bool Helper::toggleKeyboardBacklightMode(const bool forceUpdate) {
-    if (forceUpdate && !updateData())
-        throw QDBusError(
-            QDBusError::Failed,
-            QStringLiteral("Data could not be updated")
-        );
+    if (forceUpdate && !updateData()) {
+        fprintf(stderr, "Data could not be updated\n");
+        return getKeyboardBacklightMode();
+    }
     const bool enable = !getKeyboardBacklightMode();
     writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable);
     checkStatusChanges();
@@ -388,11 +384,10 @@ bool Helper::toggleKeyboardBacklightMode(const bool forceUpdate) {
 }
 
 void Helper::setKeyboardBrightness(const int value) {
-    if (value < 0 || value > keyboardBacklightMaxState)
-        throw QDBusError(
-            QDBusError::Failed,
-            QStringLiteral("Value out of range (0-3)")
-        );
+    if (value < 0 || value > keyboardBacklightMaxState) {
+        fprintf(stderr, "Keyboard brightness out of range (0-3)\n");
+        return;
+    }
     const uint8_t new_value = keyboardBacklightBaseState | value;
     if (new_value != readValue(ecData(), keyboardBacklightAddress)) {
         rw.writeToFile(keyboardBacklightAddress, new_value);
@@ -495,16 +490,16 @@ bool Helper::setFanSettings(
 
 void Helper::setFanModeAdvanced(const bool enabled) {
     const uint8_t current = readValue(ecData(), fanModeAddress);
-    if (enabled && current != fanModeAdvanced) {
-        rw.writeToFile(fanModeAddress, fanModeAdvanced);
-        checkStatusChanges();
+    uint8_t new_value;
+    if (enabled) {
+        new_value = fanModeAdvanced;
     } else {
-        UserMode userMode = static_cast<UserMode>(getUserMode());
-        const uint8_t new_value = (userMode == UserMode::Silent || userMode == UserMode::Eco) ? fanModeSilent : fanModeAuto;
-        if (current != new_value) {
-            rw.writeToFile(fanModeAddress, new_value);
-            checkStatusChanges();
-        }
+        const UserMode userMode = static_cast<UserMode>(getUserMode());
+        new_value = (userMode == UserMode::Silent || userMode == UserMode::Eco) ? fanModeSilent : fanModeAuto;
+    }
+    if (current != new_value) {
+        rw.writeToFile(fanModeAddress, new_value);
+        checkStatusChanges();
     }
 }
 

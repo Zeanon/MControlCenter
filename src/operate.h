@@ -81,7 +81,7 @@ public:
     [[nodiscard]] QString getEcVersion() const;
     [[nodiscard]] QString getEcBuild() const;
     [[nodiscard]] QString getModelName() const;
-    [[nodiscard]] uint8_t getBatteryCharge() const;
+    [[nodiscard]] int getBatteryCharge() const;
     [[nodiscard]] uint8_t getBatteryThreshold() const;
     [[nodiscard]] ChargingState getChargingStatus() const;
     [[nodiscard]] uint8_t getCpuTemp() const;
