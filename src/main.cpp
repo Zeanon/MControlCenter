@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
     QTranslator translator;
     const QStringList uiLanguages = QLocale::system().uiLanguages();
     for (const QString &locale: uiLanguages) {
-        const QString baseName = "lang_" + QLocale(locale).name();
+        const QString baseName = "MControlCenter_" + QLocale(locale).name();
         if (translator.load(":/translations/" + baseName)) {
             QApplication::installTranslator(&translator);
             break;

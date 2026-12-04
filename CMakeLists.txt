@@ -33,22 +33,22 @@ set(PROJECT_SOURCES
 #TODO: use I18N_SOURCE_LANGUAGE in qt_standard_project_setup() for translation
 #when buntu/mint ship qt6.8
 set(TS_FILES
-    translations/MControlCenter_de_DE.ts
-    translations/MControlCenter_en.ts
-    translations/MControlCenter_es.ts
-    translations/MControlCenter_eu.ts
-    translations/MControlCenter_fi_FI.ts
-    translations/MControlCenter_fr.ts
-    translations/MControlCenter_hu.ts
-    translations/MControlCenter_it.ts
-    translations/MControlCenter_nb.ts
-    translations/MControlCenter_nl_NL.ts
-    translations/MControlCenter_pt_BR.ts
-    translations/MControlCenter_pt_PT.ts
-    translations/MControlCenter_ru.ts
-    translations/MControlCenter_tr.ts
-    translations/MControlCenter_vi.ts
-    translations/MControlCenter_zh_CN.ts
+    src/i18n/MControlCenter_de_DE.ts
+    src/i18n/MControlCenter_en.ts
+    src/i18n/MControlCenter_es.ts
+    src/i18n/MControlCenter_eu.ts
+    src/i18n/MControlCenter_fi_FI.ts
+    src/i18n/MControlCenter_fr.ts
+    src/i18n/MControlCenter_hu.ts
+    src/i18n/MControlCenter_it.ts
+    src/i18n/MControlCenter_nb.ts
+    src/i18n/MControlCenter_nl_NL.ts
+    src/i18n/MControlCenter_pt_BR.ts
+    src/i18n/MControlCenter_pt_PT.ts
+    src/i18n/MControlCenter_ru.ts
+    src/i18n/MControlCenter_tr.ts
+    src/i18n/MControlCenter_vi.ts
+    src/i18n/MControlCenter_zh_CN.ts
 )
 
 qt_add_executable(mcontrolcenter
@@ -57,6 +57,7 @@ qt_add_executable(mcontrolcenter
 
 qt_add_translations(mcontrolcenter
     TS_FILES ${TS_FILES}
+    RESOURCE_PREFIX "/translations"
     LUPDATE_OPTIONS
         -no-obsolete
         -locations none
