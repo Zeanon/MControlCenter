@@ -524,6 +524,7 @@ void MainWindow::updateFan2Speed() const {
 }
 
 void MainWindow::updateKeyboardBacklightMode(const uint8_t &index) const {
+    const QSignalBlocker blocker(ui->keyboardBacklightModeComboBox);
     ui->keyboardBacklightModeComboBox->setCurrentIndex(index);
     if (index == 0) {
         keyboardAlwaysOn->setChecked(true);
@@ -533,6 +534,7 @@ void MainWindow::updateKeyboardBacklightMode(const uint8_t &index) const {
 }
 
 void MainWindow::updateKeyboardBrightness(const uint8_t &brightness) const {
+    const QSignalBlocker blocker(ui->keyboardBrightnessSlider);
     ui->keyboardBrightnessSlider->setSliderPosition(brightness);
 }
 
@@ -938,9 +940,9 @@ void MainWindow::on_customBatteryThresholdRadioButton_clicked(const bool checked
     }
 }
 
-void MainWindow::on_customBatteryThresholdSpinBox_valueChanged(const int arg1) const {
+void MainWindow::on_customBatteryThresholdSpinBox_valueChanged(const int threshold) const {
     ui->customBatteryApplyButton->setEnabled(
-            ui->customBatteryThresholdRadioButton->isChecked() && operate.getBatteryThreshold() != arg1);
+            ui->customBatteryThresholdRadioButton->isChecked() && operate.getBatteryThreshold() != threshold);
 }
 
 void MainWindow::on_customBatteryApplyButton_clicked() const {

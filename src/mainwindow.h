@@ -150,7 +150,7 @@ private slots:
     void on_balancedBatteryRadioButton_clicked(const bool checked) const;
     void on_bestBatteryRadioButton_clicked(const bool checked) const;
     void on_customBatteryThresholdRadioButton_clicked(const bool checked) const;
-    void on_customBatteryThresholdSpinBox_valueChanged(const int arg1) const;
+    void on_customBatteryThresholdSpinBox_valueChanged(const int threshold) const;
     void on_customBatteryApplyButton_clicked() const;
     void on_clearSettingsButton_clicked() const;
 
