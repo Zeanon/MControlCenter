@@ -19,7 +19,7 @@ cp ../build/helper/mcontrolcenter-helper $APP_DIR
 strip --strip-unneeded $APP_DIR/mcontrolcenter
 strip --strip-unneeded $APP_DIR/mcontrolcenter-helper
 
-cp ../src/helper/mcontrolcenter-helper.conf ../src/helper/mcontrolcenter.helper.service $APP_DIR
+cp ../src/helper/mcontrolcenter-helper.conf ../src/helper/mcontrolcenter.helper.service ../src/helper/mcontrolcenter-helper.service $APP_DIR
 cp ../resources/mcontrolcenter.desktop ../resources/mcontrolcenter.svg $APP_DIR
 
 cp ./install.sh ./uninstall.sh $DIST_DIR

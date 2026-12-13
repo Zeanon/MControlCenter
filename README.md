@@ -111,6 +111,8 @@ No need to try the generic installer, it won't work.
 
 Current packages are built using [OBS](https://build.opensuse.org/package/show/home:Mutchiko/mcontrolcenter)
 
+**Note for packagers:** install `src/helper/mcontrolcenter-helper.service` to `/usr/lib/systemd/system/`. The D-Bus service file refers to this unit, so without it the helper does not start on systemd distributions.
+
 ### If your distribution is not listed, try the generic installer:
 
 1. Download MControlCenter-x.x.x.tar.gz from the [releases page](https://github.com/Zeanon/MControlCenter/releases/)

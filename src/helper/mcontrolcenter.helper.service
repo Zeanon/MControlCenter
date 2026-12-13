@@ -2,3 +2,4 @@
 Name=mcontrolcenter.helper
 Exec=/usr/libexec/mcontrolcenter-helper
 User=root
+SystemdService=mcontrolcenter-helper.service
