@@ -922,7 +922,6 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 
 void MainWindow::quitApp() const {
     operate.waitForPendingCalls();
-    operate.closeHelperApp();
     Settings::setValue("MainWindow/Width", MainWindow::width());
     Settings::setValue("MainWindow/Height", MainWindow::height());
     (void) QCoreApplication::quit();

@@ -27,6 +27,7 @@
 #include <QCoreApplication>
 #include <QDBusArgument>
 #include <QDBusReply>
+#include <QDBusServiceWatcher>
 #include <QVariant>
 #include <QFile>
 
@@ -81,23 +82,26 @@ Operate::Operate() {
 
     if (!configurationConnected)
         fprintf(stderr, "Could not connect ConfigurationChanged signal\n");
+
+    // The helper stays up while this app runs, also in the tray. Register again if it was restarted.
+    auto *helperWatcher = new QDBusServiceWatcher(SERVICE_NAME, bus, QDBusServiceWatcher::WatchForRegistration, this);
+    connect(helperWatcher, &QDBusServiceWatcher::serviceRegistered, this, &Operate::registerWithHelper);
+    registerWithHelper();
 }
 
-void Operate::closeHelperApp() const {
-    if (!iface) return;
-    iface->call("quit");
-    printError(iface->lastError());
+void Operate::registerWithHelper() const {
+    iface->call(QDBus::NoBlock, "registerClient", iface->connection().baseService());
 }
 
 void Operate::startMonitoring() const {
     if (!iface) return;
-    iface->call("startMonitoring");
+    iface->call("setClientMonitoring", iface->connection().baseService(), true);
     printError(iface->lastError());
 }
 
 void Operate::stopMonitoring() const {
     if (!iface) return;
-    iface->call("stopMonitoring");
+    iface->call("setClientMonitoring", iface->connection().baseService(), false);
     printError(iface->lastError());
 }
 

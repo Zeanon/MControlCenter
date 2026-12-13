@@ -22,6 +22,10 @@ constexpr int fanGuardTemp = 85;
 constexpr int fanGuardMinSpeed = 60;
 constexpr int fanMaxSpeed = 150; // upper end of the sliders in the UI
 
+// Without a registered app the helper quits after this long without reading the EC.
+// D-Bus starts it again on the next call.
+constexpr int helperIdleTimeoutMs = 60 * 1000;
+
 #define SERVICE_NAME "mcontrolcenter.helper"
 #define INTERFACE_NAME "dmitry_s93.MControlCenter"
 #define INTERFACE_NAME_MSI_EC "BeardOverflow.msi_ec"

@@ -71,7 +71,6 @@ class Operate : public QObject {
 
 public:
     Operate();
-    void closeHelperApp() const;
     void startMonitoring() const;
     void stopMonitoring() const;
     [[nodiscard]] bool updateEcData();
@@ -140,6 +139,7 @@ private:
         const char *key,
         const QVariant &fallback = {}
     ) const;
+    void registerWithHelper() const;
     void restoreFanSettings() const;
     void redrawSkippedReport();
     QVector<int> intList(const QVariantMap &snapshot, const char *key) const;

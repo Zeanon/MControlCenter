@@ -22,9 +22,11 @@
 #include "service.h"
 
 #include <QtDBus/QDBusAbstractAdaptor>
+#include <QtDBus/QDBusServiceWatcher>
 #include <QtCore/QObject>
 #include <QElapsedTimer>
 #include <QVariantMap>
+#include <QSet>
 #include <QString>
 #include <QTimer>
 #include <QList>
@@ -50,10 +52,11 @@ class Helper : public QDBusAbstractAdaptor {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", INTERFACE_NAME)
 public:
-    explicit Helper(QObject *obj) : QDBusAbstractAdaptor(obj) {}
+    explicit Helper(QObject *obj);
 
     // Internal only: not slots, therefore not callable over D-Bus.
     bool updateData();
+    bool readEcData();
     [[nodiscard]] bool loadEcModule();
     // They only evaluate the cached EC data; over D-Bus use getStatusSnapshot(), which refreshes it.
     [[nodiscard]] QString getEcVersion() const;
@@ -83,6 +86,10 @@ signals:
 
 public slots:
     Q_NOREPLY void quit() const;
+    // Keeps the helper running while the given bus connection (the app's own) exists.
+    Q_NOREPLY void registerClient(const QString &service);
+    // For apps: the monitoring runs as long as at least one of them wants it.
+    Q_NOREPLY void setClientMonitoring(const QString &service, bool enabled);
     Q_NOREPLY void startMonitoring();
     Q_NOREPLY void stopMonitoring();
     [[nodiscard]] QVariantMap getStatusSnapshot();
@@ -109,6 +116,9 @@ public slots:
 
 private:
     QTimer *statusTimer = nullptr;
+    QTimer idleTimer;
+    QDBusServiceWatcher clientWatcher; // the registered apps
+    QSet<QString> monitoringClients;
     QElapsedTimer lastModuleLoad;
 
     QVariantMap lastMetrics;
@@ -119,6 +129,7 @@ private:
 
 private slots:
     void checkStatusChanges();
+    void removeClient(const QString &service);
 
 signals:
     void MetricsChanged(const QVariantMap &metrics);

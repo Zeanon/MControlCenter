@@ -19,6 +19,7 @@
 
 #include "readwrite.h"
 
+#include <QDBusConnectionInterface>
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusError>
@@ -31,7 +32,56 @@
 ReadWrite rw;
 static QByteArray cachedEcData;
 
+Helper::Helper(QObject *obj) : QDBusAbstractAdaptor(obj) {
+    idleTimer.setSingleShot(true);
+    idleTimer.setInterval(helperIdleTimeoutMs);
+    connect(&idleTimer, &QTimer::timeout, this, [this]() {
+        if (clientWatcher.watchedServices().isEmpty())
+            quit();
+    });
+    idleTimer.start();
+
+    clientWatcher.setConnection(QDBusConnection::systemBus());
+    clientWatcher.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
+    connect(&clientWatcher, &QDBusServiceWatcher::serviceUnregistered, this, &Helper::removeClient);
+}
+
+void Helper::registerClient(const QString &service) {
+    // Only connection names, which are never reused.
+    if (!service.startsWith(':') || clientWatcher.watchedServices().contains(service))
+        return;
+    clientWatcher.addWatchedService(service);
+    // It may be gone already, then no signal would follow.
+    if (!QDBusConnection::systemBus().interface()->isServiceRegistered(service))
+        removeClient(service);
+}
+
+void Helper::setClientMonitoring(const QString &service, const bool enabled) {
+    if (enabled) {
+        // Registers too, as a restarted helper may get this before the app registered again.
+        registerClient(service);
+        if (!clientWatcher.watchedServices().contains(service))
+            return;
+        monitoringClients.insert(service);
+        startMonitoring();
+    } else if (monitoringClients.remove(service) && monitoringClients.isEmpty()) {
+        stopMonitoring();
+    }
+}
+
+void Helper::removeClient(const QString &service) {
+    clientWatcher.removeWatchedService(service);
+    setClientMonitoring(service, false);
+    if (!clientWatcher.watchedServices().isEmpty())
+        return;
+    // Nobody is left to read the values, this also covers a crashed app.
+    stopMonitoring();
+    idleTimer.start();
+}
+
 void Helper::quit() const {
+    // Given up first, so calls from now on start a new instance instead of reaching this one.
+    QDBusConnection::systemBus().unregisterService(SERVICE_NAME);
     QTimer::singleShot(0, QCoreApplication::instance(), &QCoreApplication::quit);
 }
 
@@ -153,6 +203,12 @@ namespace {
 }
 
 bool Helper::updateData() {
+    idleTimer.start(); // every request reads the EC, which counts as being used
+    return readEcData();
+}
+
+// For the monitoring: it must not keep a helper alive that no app is registered with.
+bool Helper::readEcData() {
     // Re-select the backend on every read so acpi_ec and ec_sys can be swapped while running.
     // If neither is there, try to load ec_sys, but not on every 500 ms monitoring tick.
     if (!isEcModuleLoaded() && (!lastModuleLoad.isValid() || lastModuleLoad.elapsed() > 10000)) {
@@ -622,6 +678,7 @@ bool Helper::loadEcModule() {
 }
 
 void Helper::startMonitoring() {
+    idleTimer.start();
     if (statusTimer)
         return;
 
@@ -655,7 +712,7 @@ void Helper::scheduleStatusCheck() {
 }
 
 void Helper::checkStatusChanges() {
-    if (!updateData())
+    if (!readEcData())
         return;
 
     const QVariantMap metrics = getMetricsSnapshot();
