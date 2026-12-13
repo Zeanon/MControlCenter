@@ -11,6 +11,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Hardening for both the app and the root helper
+include(CheckPIESupported)
+check_pie_supported()
+add_compile_options(-fstack-protector-strong -fstack-clash-protection
+    "$<$<CONFIG:Release,RelWithDebInfo,MinSizeRel>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>")
+add_link_options(-Wl,-z,relro,-z,now,-z,noexecstack)
+
 find_package(Qt6 6.4 REQUIRED COMPONENTS
     Widgets
     LinguistTools
