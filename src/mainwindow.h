@@ -47,6 +47,7 @@ private:
     void setTabsEnabled(const bool enabled) const;
     void setModeFromSelection(const PowerProfile profile) const;
     void loadConfigs() const;
+    [[nodiscard]] bool isEcSupported();
     void loadSettings() const;
 
 

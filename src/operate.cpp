@@ -87,15 +87,6 @@ void Operate::closeHelperApp() const {
     printError(iface->lastError());
 }
 
-bool Operate::loadEcModule() const {
-    if (!iface) return false;
-    const QDBusReply<bool> reply = iface->call("loadEcModule");
-    if (reply.isValid())
-        return reply.value();
-    printError(iface->lastError());
-    return false;
-}
-
 void Operate::startMonitoring() const {
     if (!iface) return;
     iface->call("startMonitoring");

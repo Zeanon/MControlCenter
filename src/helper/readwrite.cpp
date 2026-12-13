@@ -60,6 +60,10 @@ bool ReadWrite::useEcSys() const {
     return false;
 }
 
+void ReadWrite::clear() const {
+    ioFile.clear();
+}
+
 bool ReadWrite::isAcpiEc() const {
     return acpi_ec_file == ioFile;
 }

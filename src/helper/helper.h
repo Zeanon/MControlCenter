@@ -23,6 +23,7 @@
 
 #include <QtDBus/QDBusAbstractAdaptor>
 #include <QtCore/QObject>
+#include <QElapsedTimer>
 #include <QVariantMap>
 #include <QString>
 #include <QTimer>
@@ -51,15 +52,10 @@ class Helper : public QDBusAbstractAdaptor {
 public:
     explicit Helper(QObject *obj) : QDBusAbstractAdaptor(obj) {}
 
-signals:
-    void aboutToQuit();
-
-public slots:
-    Q_NOREPLY void quit() const;
-    Q_NOREPLY void startMonitoring();
-    Q_NOREPLY void stopMonitoring();
-    [[nodiscard]] bool updateData() const;
-    [[nodiscard]] QVariantMap getStatusSnapshot() const;
+    // Internal only: not slots, therefore not callable over D-Bus.
+    bool updateData();
+    [[nodiscard]] bool loadEcModule();
+    // They only evaluate the cached EC data; over D-Bus use getStatusSnapshot(), which refreshes it.
     [[nodiscard]] QString getEcVersion() const;
     [[nodiscard]] QString getEcBuild() const;
     [[nodiscard]] QString getModelName() const;
@@ -81,10 +77,19 @@ public slots:
     [[nodiscard]] bool getCoolerBoostState() const;
     [[nodiscard]] int getUserMode() const;
     [[nodiscard]] int getFanMode() const;
+
+signals:
+    void aboutToQuit();
+
+public slots:
+    Q_NOREPLY void quit() const;
+    Q_NOREPLY void startMonitoring();
+    Q_NOREPLY void stopMonitoring();
+    [[nodiscard]] QVariantMap getStatusSnapshot();
     // Typed EC operations. Raw EC addresses are intentionally not exposed over D-Bus.
     [[nodiscard]] bool setBatteryThreshold(int value);
     [[nodiscard]] bool setKeyboardBacklightMode(bool enabled);
-    [[nodiscard]] bool toggleKeyboardBacklightMode(const bool forceUpdate = false);
+    [[nodiscard]] bool toggleKeyboardBacklightMode();
     [[nodiscard]] bool setKeyboardBrightness(int value);
     [[nodiscard]] bool setUsbPowerShareState(bool enabled);
     [[nodiscard]] bool setFnMetaSwapState(bool enabled);
@@ -101,10 +106,10 @@ public slots:
     [[nodiscard]] bool isEcModuleLoaded() const;
     [[nodiscard]] bool isAcpiEc() const;
     [[nodiscard]] bool isEcSys() const;
-    [[nodiscard]] bool loadEcModule();
 
 private:
     QTimer *statusTimer = nullptr;
+    QElapsedTimer lastModuleLoad;
 
     QVariantMap lastMetrics;
     QVariantMap lastConfiguration;

@@ -96,9 +96,11 @@ namespace {
 
     // Returns true on success (also if nothing had to change); `changed` tells whether a write happened.
     static inline bool writeBit(ReadWrite &rw, const uint8_t address, const uint8_t bit, const bool enabled, bool &changed) {
+        // Callers must run updateData() first: other bits of this register may belong to the kernel
+        // driver (e.g. mic mute LED), and writing back a stale byte would revert them.
+        changed = false;
         const uint8_t current = readValue(ecData(), address);
         const uint8_t new_value = enabled ? current | bit : current & ~bit;
-        changed = false;
         if (new_value == current)
             return true;
         changed = true;
@@ -136,7 +138,13 @@ namespace {
     }
 }
 
-bool Helper::updateData() const {
+bool Helper::updateData() {
+    // Re-select the backend on every read so acpi_ec and ec_sys can be swapped while running.
+    // If neither is there, try to load ec_sys, but not on every 500 ms monitoring tick.
+    if (!isEcModuleLoaded() && (!lastModuleLoad.isValid() || lastModuleLoad.elapsed() > 10000)) {
+        lastModuleLoad.start();
+        (void) loadEcModule();
+    }
     cachedEcData = rw.readFromFile();
     return cachedEcData.size() == 256;
 }
@@ -150,7 +158,7 @@ static inline QVariantList toVariantList(const QList<int> &values) {
     return list;
 }
 
-QVariantMap Helper::getStatusSnapshot() const {
+QVariantMap Helper::getStatusSnapshot() {
     QVariantMap result;
     const bool valid = updateData();
 
@@ -354,6 +362,8 @@ bool Helper::setBatteryThreshold(const int value) {
         fprintf(stderr, "Battery threshold out of range (0-100)\n");
         return false;
     }
+    if (!updateData())
+        return false;
     const uint8_t new_value = value | 0x80;
     if (new_value == readValue(ecData(), batteryThresholdAddress))
         return true;
@@ -363,6 +373,8 @@ bool Helper::setBatteryThreshold(const int value) {
 }
 
 bool Helper::setKeyboardBacklightMode(const bool enabled) {
+    if (!updateData())
+        return false;
     bool changed = false;
     const bool ok = writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enabled, changed);
     if (changed)
@@ -370,16 +382,16 @@ bool Helper::setKeyboardBacklightMode(const bool enabled) {
     return ok;
 }
 
-bool Helper::toggleKeyboardBacklightMode(const bool forceUpdate) {
-    if (forceUpdate && !updateData()) {
+bool Helper::toggleKeyboardBacklightMode() {
+    if (!updateData()) {
         fprintf(stderr, "Data could not be updated\n");
         return getKeyboardBacklightMode();
     }
     const bool enable = !getKeyboardBacklightMode();
     bool changed = false;
-    writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable, changed);
+    const bool ok = writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable, changed);
     checkStatusChanges();
-    return enable;
+    return ok ? enable : !enable;
 }
 
 bool Helper::setKeyboardBrightness(const int value) {
@@ -387,6 +399,8 @@ bool Helper::setKeyboardBrightness(const int value) {
         fprintf(stderr, "Keyboard brightness out of range (0-3)\n");
         return false;
     }
+    if (!updateData())
+        return false;
     const uint8_t new_value = keyboardBacklightBaseState | value;
     if (new_value == readValue(ecData(), keyboardBacklightAddress))
         return true;
@@ -396,6 +410,8 @@ bool Helper::setKeyboardBrightness(const int value) {
 }
 
 bool Helper::setUsbPowerShareState(const bool enabled) {
+    if (!updateData())
+        return false;
     bool changed = false;
     const bool ok = writeBit(rw, usbPowerShareAddress, usbPowerShareBit, enabled, changed);
     if (changed)
@@ -404,6 +420,8 @@ bool Helper::setUsbPowerShareState(const bool enabled) {
 }
 
 bool Helper::setFnMetaSwapState(const bool enabled) {
+    if (!updateData())
+        return false;
     bool changed = false;
     const bool ok = writeBit(rw, fnMetaSwapAddress, fnMetaSwapBit, enabled, changed);
     if (changed)
@@ -412,6 +430,8 @@ bool Helper::setFnMetaSwapState(const bool enabled) {
 }
 
 bool Helper::setCoolerBoostState(const bool enabled) {
+    if (!updateData())
+        return false;
     bool changed = false;
     const bool ok = writeBit(rw, coolerBoostAddress, coolerBoostBit, enabled, changed);
     if (changed)
@@ -420,6 +440,8 @@ bool Helper::setCoolerBoostState(const bool enabled) {
 }
 
 bool Helper::setTurboMode(const bool enabled) {
+    if (!updateData())
+        return false;
     const uint8_t current = readValue(ecData(), shiftModeAddress);
     uint8_t new_value;
     if (enabled && current == shiftModePerformance)
@@ -458,8 +480,14 @@ bool Helper::setUserMode(const int mode) {
             fprintf(stderr, "Invalid user mode\n");
             return false;
     }
+    // Read before writing, so a failing read can not leave the mode half applied.
+    if (!updateData())
+        return false;
+    const bool wasAdvanced = readValue(ecData(), fanModeAddress) == fanModeAdvanced;
     bool ok = rw.writeToFile(shiftModeAddress, shiftMode);
-    if (readValue(rw.readFromFile(), fanModeAddress) != fanModeAdvanced)
+    // The EC may change the fan mode together with the shift mode, so look again if possible.
+    const bool isAdvanced = updateData() ? readValue(ecData(), fanModeAddress) == fanModeAdvanced : wasAdvanced;
+    if (!isAdvanced)
         ok = rw.writeToFile(fanModeAddress, fanMode) && ok;
     checkStatusChanges();
     return ok;
@@ -479,6 +507,9 @@ bool Helper::setFanSettings(
         return false;
     }
 
+    if (!updateData())
+        return false;
+
     // Alle vier Kurven schreiben.
     bool ok = writeSettings(rw, fan1Speed, fanSpeedSettingsCount, fan1SpeedSettingStartAddress);
     ok = writeSettings(rw, fan2Speed, fanSpeedSettingsCount, fan2SpeedSettingStartAddress) && ok;
@@ -492,6 +523,8 @@ bool Helper::setFanSettings(
 }
 
 bool Helper::setFanModeAdvanced(const bool enabled) {
+    if (!updateData())
+        return false;
     const uint8_t current = readValue(ecData(), fanModeAddress);
     uint8_t new_value;
     if (enabled) {
@@ -520,6 +553,7 @@ bool Helper::isEcModuleLoaded() const {
             fprintf(stderr, "%s\n", qPrintable("The ec_sys kernel module is loaded"));
         return true;
     }
+    rw.clear(); // so this is reported once, not on every read
     if (isAcpiEc || isEcSys)
         fprintf(stderr, "%s\n", qPrintable("The acpi_ec and ec_sys kernel module are not loaded"));
     return false;
@@ -534,6 +568,10 @@ bool Helper::isEcSys() const {
 }
 
 bool Helper::loadEcModule() {
+    // acpi_ec takes precedence, so ec_sys is only needed as a fallback.
+    if (rw.useAcpiEc())
+        return isEcModuleLoaded();
+
     QProcess process;
     process.setProcessChannelMode(QProcess::MergedChannels);
     process.start("/usr/sbin/modprobe", QStringList() << "ec_sys" << "write_support=1");
@@ -554,12 +592,6 @@ void Helper::startMonitoring() {
     if (statusTimer)
         return;
 
-    if (!updateData())
-        return;
-
-    lastMetrics = getMetricsSnapshot();
-    lastConfiguration = getConfigurationSnapshot();
-
     statusTimer = new QTimer(this);
     statusTimer->setInterval(500);
 
@@ -567,6 +599,12 @@ void Helper::startMonitoring() {
             this, &Helper::checkStatusChanges);
 
     statusTimer->start();
+
+    // Sends the current state right away, the app may still be waiting for it. If this read fails,
+    // the timer retries.
+    lastMetrics.clear();
+    lastConfiguration.clear();
+    checkStatusChanges();
 }
 
 void Helper::stopMonitoring() {

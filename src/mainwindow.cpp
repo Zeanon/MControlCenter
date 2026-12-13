@@ -28,6 +28,7 @@ Operate operate;
 PowerMonitor powerMonitor;
 
 bool isActive = false;
+bool unsupportedEc = false;
 bool isUpdateDataError = false;
 
 MainWindow::MainWindow(QWidget *parent)
@@ -40,9 +41,13 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&operate, &Operate::configurationUpdated,
             this, [this]() {
         if (!isActive) {
+            // The EC data was not available at startup.
+            if (unsupportedEc || !operate.updateEcData() || !isEcSupported())
+                return;
             setTabsEnabled(true);
+            isActive = true; // first, or updateMetrics does nothing
             loadConfigs();
-            isActive = true;
+            updateMetrics();
         }
 
         updateConfiguration();
@@ -222,19 +227,14 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->setTabVisible(5, false);
     setTabsEnabled(false);
 
-    if (!operate.isEcModuleLoaded() && !operate.loadEcModule())
+    // The helper loads the EC module itself and exits if that fails.
+    const bool hasEcData = operate.updateEcData();
+    if (!hasEcData || !operate.isEcModuleLoaded())
         QMessageBox::critical(nullptr, this->windowTitle(), tr("The ec_sys module could not be detected, it is required to control the embedded controller."));
 
-    if (operate.updateEcData()) {
-        if (operate.getEcVersion() != "2622EMS1.112") {
-            QMessageBox::critical(
-                nullptr,
-                this->windowTitle(),
-                tr("The EC version '") + operate.getEcVersion() +
-                tr("' is not supported.")
-            );
+    if (hasEcData) {
+        if (!isEcSupported())
             return;
-        }
 
         setTabsEnabled(true);
         isActive = true;
@@ -366,6 +366,20 @@ void MainWindow::updateConfiguration() const
 
     updateTurboMode(operate.getTurboMode());
     updateFnMetaSwapState(operate.getFnMetaSwapState());
+}
+
+bool MainWindow::isEcSupported() {
+    if (operate.getEcVersion() == "2622EMS1.112")
+        return true;
+
+    unsupportedEc = true; // first, the dialog below processes further signals
+    QMessageBox::critical(
+        nullptr,
+        this->windowTitle(),
+        tr("The EC version '") + operate.getEcVersion() +
+        tr("' is not supported.")
+    );
+    return false;
 }
 
 void MainWindow::loadConfigs() const {

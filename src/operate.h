@@ -71,7 +71,6 @@ class Operate : public QObject {
 public:
     Operate();
     void closeHelperApp() const;
-    [[nodiscard]] bool loadEcModule() const;
     void startMonitoring() const;
     void stopMonitoring() const;
     [[nodiscard]] bool updateEcData();

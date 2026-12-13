@@ -28,6 +28,7 @@ public:
     [[nodiscard]] bool writeToFile(const uint8_t pos, const uint8_t value) const;
     bool useAcpiEc() const;
     bool useEcSys() const;
+    void clear() const;
     bool isAcpiEc() const;
     bool isEcSys() const;
 };
