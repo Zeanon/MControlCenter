@@ -368,7 +368,7 @@ bool Helper::setBatteryThreshold(const int value) {
     if (new_value == readValue(ecData(), batteryThresholdAddress))
         return true;
     const bool ok = rw.writeToFile(batteryThresholdAddress, new_value);
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok;
 }
 
@@ -378,7 +378,7 @@ bool Helper::setKeyboardBacklightMode(const bool enabled) {
     bool changed = false;
     const bool ok = writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enabled, changed);
     if (changed)
-        checkStatusChanges();
+        scheduleStatusCheck();
     return ok;
 }
 
@@ -390,7 +390,7 @@ bool Helper::toggleKeyboardBacklightMode() {
     const bool enable = !getKeyboardBacklightMode();
     bool changed = false;
     const bool ok = writeBit(rw, keyboardBacklightModeAddress, keyboardBacklightAutoTurnOffBit, enable, changed);
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok ? enable : !enable;
 }
 
@@ -405,7 +405,7 @@ bool Helper::setKeyboardBrightness(const int value) {
     if (new_value == readValue(ecData(), keyboardBacklightAddress))
         return true;
     const bool ok = rw.writeToFile(keyboardBacklightAddress, new_value);
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok;
 }
 
@@ -415,7 +415,7 @@ bool Helper::setUsbPowerShareState(const bool enabled) {
     bool changed = false;
     const bool ok = writeBit(rw, usbPowerShareAddress, usbPowerShareBit, enabled, changed);
     if (changed)
-        checkStatusChanges();
+        scheduleStatusCheck();
     return ok;
 }
 
@@ -425,7 +425,7 @@ bool Helper::setFnMetaSwapState(const bool enabled) {
     bool changed = false;
     const bool ok = writeBit(rw, fnMetaSwapAddress, fnMetaSwapBit, enabled, changed);
     if (changed)
-        checkStatusChanges();
+        scheduleStatusCheck();
     return ok;
 }
 
@@ -435,7 +435,7 @@ bool Helper::setCoolerBoostState(const bool enabled) {
     bool changed = false;
     const bool ok = writeBit(rw, coolerBoostAddress, coolerBoostBit, enabled, changed);
     if (changed)
-        checkStatusChanges();
+        scheduleStatusCheck();
     return ok;
 }
 
@@ -451,7 +451,7 @@ bool Helper::setTurboMode(const bool enabled) {
     else
         return true;
     const bool ok = rw.writeToFile(shiftModeAddress, new_value);
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok;
 }
 
@@ -489,7 +489,7 @@ bool Helper::setUserMode(const int mode) {
     const bool isAdvanced = updateData() ? readValue(ecData(), fanModeAddress) == fanModeAdvanced : wasAdvanced;
     if (!isAdvanced)
         ok = rw.writeToFile(fanModeAddress, fanMode) && ok;
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok;
 }
 
@@ -517,7 +517,7 @@ bool Helper::setFanSettings(
     ok = writeSettings(rw, fan2Temp, fanTempSettingsCount, fan2TempSettingStartAddress) && ok;
 
     // Status nur einmal aktualisieren.
-    checkStatusChanges();
+    scheduleStatusCheck();
 
     return ok;
 }
@@ -536,7 +536,7 @@ bool Helper::setFanModeAdvanced(const bool enabled) {
     if (current == new_value)
         return true;
     const bool ok = rw.writeToFile(fanModeAddress, new_value);
-    checkStatusChanges();
+    scheduleStatusCheck();
     return ok;
 }
 
@@ -614,6 +614,11 @@ void Helper::stopMonitoring() {
     statusTimer->stop();
     statusTimer->deleteLater();
     statusTimer = nullptr;
+}
+
+// Runs after the current D-Bus call has returned, so the caller does not wait for another EC read.
+void Helper::scheduleStatusCheck() {
+    QTimer::singleShot(0, this, &Helper::checkStatusChanges);
 }
 
 void Helper::checkStatusChanges() {

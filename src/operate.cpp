@@ -20,6 +20,8 @@
 #include "settings.h"
 #include "operate.h"
 
+#include <QTimer>
+
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QCoreApplication>
@@ -283,7 +285,7 @@ bool Operate::getCoolerBoostState() const {
 }
 
 bool Operate::getTurboMode() const {
-    return Settings::getValue("Settings/TurboMode").toBool();
+    return requestedTurbo.value_or(Settings::getValue("Settings/TurboMode").toBool());
 }
 
 UserMode Operate::getUserMode() const {
@@ -315,55 +317,95 @@ QVector<int> Operate::getFan2TempSettings() const {
 }
 
 
-bool Operate::callBool(const char *method, const QVariant &arg) const {
+void Operate::callAsync(const char *method, const QVariant &arg, std::function<void()> onSuccess,
+                        std::function<void()> onFailure) const {
     if (!iface)
-        return false;
-    const QDBusReply<bool> reply = iface->call(method, arg);
-    if (!reply.isValid()) {
-        printError(reply.error());
-        return false;
-    }
-    if (!reply.value())
-        fprintf(stderr, "Helper rejected call to %s\n", method);
-    return reply.value();
+        return;
+    auto *self = const_cast<Operate *>(this);
+    // asyncCall does not convert argument types, so they have to match the helper's signature exactly.
+    ++pendingCalls;
+    auto *watcher = new QDBusPendingCallWatcher(iface->asyncCall(method, arg), self);
+    connect(watcher, &QDBusPendingCallWatcher::finished, self,
+            [self, method, onSuccess = std::move(onSuccess), onFailure = std::move(onFailure)](QDBusPendingCallWatcher *finished) {
+        const QDBusPendingReply<bool> reply = *finished;
+        finished->deleteLater();
+        const bool ok = !reply.isError() && reply.value();
+        if (ok && onSuccess)
+            onSuccess();
+        const bool idle = --self->pendingCalls == 0;
+        if (idle)
+            self->requestedTurbo.reset();
+        if (ok) {
+            if (idle && self->reportSkipped)
+                self->redrawSkippedReport();
+            return;
+        }
+        if (reply.isError())
+            self->printError(reply.error());
+        else
+            fprintf(stderr, "Helper rejected call to %s\n", method);
+        if (onFailure)
+            onFailure();
+        if (idle)
+            self->reportSkipped = false;
+        emit self->settingFailed();
+    });
 }
 
-void Operate::setBatteryThreshold(const uint8_t value) const {
-    (void) callBool("setBatteryThreshold", value);
+// The helper reports what it wrote only after its reply, so the skipped report is likely outdated by now.
+// It is drawn only if no newer one arrives, which is the case when the write changed nothing.
+void Operate::redrawSkippedReport() {
+    const int generation = ++redrawGeneration;
+    QTimer::singleShot(3000, this, [this, generation] {
+        if (generation == redrawGeneration && pendingCalls == 0 && reportSkipped) {
+            reportSkipped = false;
+            emit configurationUpdated();
+        }
+    });
+}
+
+void Operate::setBatteryThreshold(const uint8_t value, std::function<void()> onFailure) const {
+    callAsync("setBatteryThreshold", static_cast<int>(value), {}, std::move(onFailure));
 }
 
 void Operate::setKeyboardBacklightMode(const uint8_t value) const {
-    (void) callBool("setKeyboardBacklightMode", value != 0);
+    callAsync("setKeyboardBacklightMode", value != 0);
 }
 
 void Operate::setKeyboardBrightness(const uint8_t value) const {
-    (void) callBool("setKeyboardBrightness", value);
+    callAsync("setKeyboardBrightness", static_cast<int>(value));
 }
 
 void Operate::setUsbPowerShareState(const bool enabled) const {
-    if (callBool("setUsbPowerShareState", enabled))
+    callAsync("setUsbPowerShareState", enabled, [enabled] {
         Settings::setValue("Settings/UsbPowerShare", enabled);
+    });
 }
 
 void Operate::setFnMetaSwapState(const bool enabled) const {
-    if (callBool("setFnMetaSwapState", enabled))
+    callAsync("setFnMetaSwapState", enabled, [enabled] {
         Settings::setValue("Settings/FnMetaSwap", enabled);
+    });
 }
 
 void Operate::setCoolerBoostState(const bool enabled) const {
-    (void) callBool("setCoolerBoostState", enabled);
+    callAsync("setCoolerBoostState", enabled);
 }
 
 void Operate::setTurboMode(const bool enabled) const {
-    if (callBool("setTurboMode", enabled))
+    if (iface)
+        requestedTurbo = enabled;
+    callAsync("setTurboMode", enabled, [enabled] {
         Settings::setValue("Settings/TurboMode", enabled);
+    });
 }
 
 void Operate::setUserMode(const UserMode userMode) const {
     if (userMode == UserMode::Unknown) return;
 
-    if (callBool("setUserMode", static_cast<int>(userMode)))
+    callAsync("setUserMode", static_cast<int>(userMode), [userMode] {
         Settings::setValue("Settings/UserMode", userMode);
+    });
 }
 
 void Operate::setFanSettings(
@@ -413,11 +455,22 @@ void Operate::setFanSettings(
     Settings::setValue("Settings/fan2SpeedSettings", fan2Speed);
     Settings::setValue("Settings/fan1TempSettings", fan1Temp);
     Settings::setValue("Settings/fan2TempSettings", fan2Temp);
+
+    // The helper reports the new curve only later, but the GUI redraws from this snapshot right away.
+    auto *self = const_cast<Operate *>(this);
+    const auto remember = [self](const char *key, const QVector<int> &values) {
+        self->configurationSnapshot.insert(key, QVariantList(values.cbegin(), values.cend()));
+    };
+    remember("fan1SpeedSettings", fan1Speed);
+    remember("fan2SpeedSettings", fan2Speed);
+    remember("fan1TempSettings", fan1Temp);
+    remember("fan2TempSettings", fan2Temp);
 }
 
 void Operate::setFanModeAdvanced(const bool enabled) const {
-    if (callBool("setFanModeAdvanced", enabled))
+    callAsync("setFanModeAdvanced", enabled, [enabled] {
         Settings::setValue("Settings/fanModeAdvanced", enabled);
+    });
 }
 
 
@@ -436,6 +489,8 @@ void Operate::loadSettings() const {
 
     if (Settings::isValueExist("Settings/fanModeAdvanced"))
         setFanModeAdvanced(Settings::getValue("Settings/fanModeAdvanced").toBool());
+    else if (getFanMode() == FanMode::Advanced) // enabled elsewhere, so it survives a wake-up
+        Settings::setValue("Settings/fanModeAdvanced", true);
 
     QVector<int> fan1Speed = getFan1SpeedSettings();
     QVector<int> fan2Speed = getFan2SpeedSettings();
@@ -470,6 +525,12 @@ void Operate::handleWakeEvent() const {
         setFanModeAdvanced(Settings::getValue("Settings/fanModeAdvanced").toBool());
 }
 
+// Handles the outstanding replies now, so what they confirm is saved before the app quits.
+void Operate::waitForPendingCalls() const {
+    for (auto *watcher : findChildren<QDBusPendingCallWatcher *>())
+        watcher->waitForFinished();
+}
+
 void Operate::printError(const QDBusError &error) const {
     if (error.isValid())
         fprintf(stderr, "Call failed: %s\n", qPrintable(error.message()));
@@ -482,5 +543,10 @@ void Operate::onMetricsChanged(const QVariantMap &snapshot) {
 
 void Operate::onConfigurationChanged(const QVariantMap &snapshot) {
     configurationSnapshot = snapshot;
-    emit configurationUpdated();
+    // While calls are pending this may still show the old state, so redraw once they are all answered.
+    if (pendingCalls == 0) {
+        reportSkipped = false;
+        emit configurationUpdated();
+    } else
+        reportSkipped = true;
 }

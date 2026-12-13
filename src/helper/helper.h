@@ -115,6 +115,7 @@ private:
     QVariantMap lastConfiguration;
     QVariantMap getMetricsSnapshot() const;
     QVariantMap getConfigurationSnapshot() const;
+    void scheduleStatusCheck();
 
 private slots:
     void checkStatusChanges();

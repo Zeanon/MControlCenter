@@ -22,6 +22,7 @@
 #include "settings.h"
 
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <QTimer>
 
 Operate operate;
@@ -52,6 +53,8 @@ MainWindow::MainWindow(QWidget *parent)
 
         updateConfiguration();
     });
+
+    connect(&operate, &Operate::settingFailed, this, &MainWindow::restoreControls);
 
     connect(ui->advancedFanControlCheckBox, &QCheckBox::toggled, this, &MainWindow::setFanModeAdvanced);
 
@@ -368,6 +371,29 @@ void MainWindow::updateConfiguration() const
     updateFnMetaSwapState(operate.getFnMetaSwapState());
 }
 
+void MainWindow::restoreControls() const {
+    if (!isActive)
+        return;
+
+    updateConfiguration();
+
+    const bool advanced = operate.getFanMode() == FanMode::Advanced;
+    showFanModeAdvanced(advanced);
+    if (advanced) {
+        checkFanSettingsChanged();
+    } else {
+        ui->fanSpeedResetButton->setEnabled(false);
+        ui->fanSpeedApplyButton->setEnabled(false);
+    }
+}
+
+// Blocked, so that only the user's own clicks send a command to the helper.
+void MainWindow::showFanModeAdvanced(const bool advanced) const {
+    const QSignalBlocker blocker(ui->advancedFanControlCheckBox);
+    ui->advancedFanControlCheckBox->setChecked(advanced);
+    ui->fanControlTabWidget->setEnabled(advanced);
+}
+
 bool MainWindow::isEcSupported() {
     if (operate.getEcVersion() == "2622EMS1.112")
         return true;
@@ -469,6 +495,10 @@ void MainWindow::updateBatteryThreshold(uint8_t batteryThreshold) const {
             customBatteryAction->setChecked(true);
             break;
     }
+
+    ui->customBatteryThresholdSpinBox->setEnabled(ui->customBatteryThresholdRadioButton->isChecked());
+    if (!ui->customBatteryThresholdRadioButton->isChecked())
+        ui->customBatteryApplyButton->setEnabled(false);
 
     ui->batteryThresholdValueLabel->setText(QString::number(batteryThreshold) + " %");
 }
@@ -637,7 +667,7 @@ void MainWindow::updateFanMode() const {
 }
 
 void MainWindow::updateFanSpeedSettings() const {
-    ui->advancedFanControlCheckBox->setChecked(operate.getFanMode() == FanMode::Advanced);
+    showFanModeAdvanced(operate.getFanMode() == FanMode::Advanced);
 
     const QVector fan1SpeedSettings = operate.getFan1SpeedSettings();
     const QVector fan1TempSettings = operate.getFan1TempSettings();
@@ -687,28 +717,33 @@ void MainWindow::updateFanSpeedSettings() const {
     checkFanSettingsChanged();
 }
 
+// Remembers the choice right away, so the UI shows it, and takes it back if the helper does not confirm.
+void MainWindow::selectBatteryThreshold(const uint8_t value, const BatteryThreshold choice) const {
+    const QVariant previous = Settings::getValue("Settings/BatteryThresholdSetting");
+    Settings::setValue("Settings/BatteryThresholdSetting", choice);
+    operate.setBatteryThreshold(value, [previous] {
+        Settings::setValue("Settings/BatteryThresholdSetting", previous);
+    });
+}
+
 void MainWindow::setBestMobility() const {
-    operate.setBatteryThreshold(100);
-    Settings::setValue("Settings/BatteryThresholdSetting", BatteryThreshold::Mobility);
+    selectBatteryThreshold(100, BatteryThreshold::Mobility);
     updateBatteryThreshold(100);
 }
 
 void MainWindow::setBalancedBattery() const {
-    operate.setBatteryThreshold(80);
-    Settings::setValue("Settings/BatteryThresholdSetting", BatteryThreshold::Balanced);
+    selectBatteryThreshold(80, BatteryThreshold::Balanced);
     updateBatteryThreshold(80);
 }
 
 void MainWindow::setBestBattery() const {
-    operate.setBatteryThreshold(60);
-    Settings::setValue("Settings/BatteryThresholdSetting", BatteryThreshold::BestBattery);
+    selectBatteryThreshold(60, BatteryThreshold::BestBattery);
     updateBatteryThreshold(60);
 }
 
 void MainWindow::setCustomBattery() const {
     uint8_t battery_threshold = Settings::getValue("Settings/CustomBatteryThreshold").toInt();
-    operate.setBatteryThreshold(battery_threshold);
-    Settings::setValue("Settings/BatteryThresholdSetting", BatteryThreshold::Custom);
+    selectBatteryThreshold(battery_threshold, BatteryThreshold::Custom);
     updateBatteryThreshold(battery_threshold);
 }
 
@@ -816,7 +851,8 @@ void MainWindow::setFanSpeedSettings() const {
         getFan1TempValues(),
         getFan2TempValues()
     );
-    updateFanSpeedSettings();
+    // The sliders already show the applied curve, the helper's report redraws the rest.
+    checkFanSettingsChanged();
 }
 
 void MainWindow::setFanModeAdvanced(const bool enabled) const {
@@ -851,6 +887,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 }
 
 void MainWindow::quitApp() const {
+    operate.waitForPendingCalls();
     operate.closeHelperApp();
     Settings::setValue("MainWindow/Width", MainWindow::width());
     Settings::setValue("MainWindow/Height", MainWindow::height());
@@ -992,8 +1029,7 @@ void MainWindow::on_fnMetaSwapCheckBox_clicked(const bool checked) const {
 }
 
 void MainWindow::on_coolerBoostCheckBox_clicked(const bool checked) const {
-    if (operate.getCoolerBoostState() != checked)
-        setCoolerBoostState(checked);
+    setCoolerBoostState(checked); // the helper only writes if something changes
 }
 
 void MainWindow::on_keyboardBrightnessSlider_valueChanged(const int value) const {

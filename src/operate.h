@@ -27,6 +27,7 @@
 #include <QByteArray>
 #include <QVector>
 
+#include <functional>
 #include <optional>
 #include <cstdint>
 #include <string>
@@ -101,7 +102,7 @@ public:
     [[nodiscard]] UserMode getUserMode() const;
     [[nodiscard]] FanMode getFanMode() const;
 
-    void setBatteryThreshold(uint8_t value) const;
+    void setBatteryThreshold(uint8_t value, std::function<void()> onFailure = {}) const;
     void setKeyboardBacklightMode(uint8_t value) const;
     void setKeyboardBrightness(uint8_t value) const;
     void setUsbPowerShareState(bool enabled) const;
@@ -120,9 +121,15 @@ public:
 
     void loadSettings() const;
     void handleWakeEvent() const;
+    void waitForPendingCalls() const;
 
 private:
     QDBusInterface *iface = nullptr;
+
+    mutable int pendingCalls = 0;
+    bool reportSkipped = false;
+    int redrawGeneration = 0; // only the latest scheduled redraw runs
+    mutable std::optional<bool> requestedTurbo; // not yet confirmed by the helper
 
     QVariantMap metricsSnapshot;
     QVariantMap configurationSnapshot;
@@ -133,9 +140,12 @@ private:
         const char *key,
         const QVariant &fallback = {}
     ) const;
+    void redrawSkippedReport();
     QVector<int> intList(const QVariantMap &snapshot, const char *key) const;
     void printError(const QDBusError &error) const;
-    [[nodiscard]] bool callBool(const char *method, const QVariant &arg) const;
+    // Does not block the GUI. onSuccess runs once the helper confirmed, otherwise settingFailed() is emitted.
+    void callAsync(const char *method, const QVariant &arg, std::function<void()> onSuccess = {},
+                   std::function<void()> onFailure = {}) const;
 
 private slots:
     void onMetricsChanged(const QVariantMap &snapshot);
@@ -144,6 +154,7 @@ private slots:
 signals:
     void metricsUpdated();
     void configurationUpdated();
+    void settingFailed();
 };
 
 #endif // OPERATE_H

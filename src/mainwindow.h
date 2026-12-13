@@ -47,6 +47,10 @@ private:
     void setTabsEnabled(const bool enabled) const;
     void setModeFromSelection(const PowerProfile profile) const;
     void loadConfigs() const;
+    void restoreControls() const;
+    void showFanModeAdvanced(bool advanced) const;
+    void selectBatteryThreshold(uint8_t value, BatteryThreshold choice) const;
+    void showFanCurveError() const;
     [[nodiscard]] bool isEcSupported();
     void loadSettings() const;
 
