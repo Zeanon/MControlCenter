@@ -408,14 +408,14 @@ void Operate::setUserMode(const UserMode userMode) const {
     });
 }
 
-void Operate::setFanSettings(
+bool Operate::setFanSettings(
     const QVector<int> &fan1Speed,
     const QVector<int> &fan2Speed,
     const QVector<int> &fan1Temp,
     const QVector<int> &fan2Temp
 ) const {
     if (!iface)
-        return;
+        return false;
 
     const auto isValidSettings = [](const QVector<int> &values, const qsizetype expectedSize) {
         return values.size() == expectedSize &&
@@ -428,7 +428,7 @@ void Operate::setFanSettings(
         !isValidSettings(fan2Speed, fanSpeedSettingsCount) ||
         !isValidSettings(fan1Temp, fanTempSettingsCount) ||
         !isValidSettings(fan2Temp, fanTempSettingsCount))
-        return;
+        return false;
 
     const QList<int> fan1SpeedList(fan1Speed.cbegin(), fan1Speed.cend());
     const QList<int> fan2SpeedList(fan2Speed.cbegin(), fan2Speed.cend());
@@ -445,11 +445,13 @@ void Operate::setFanSettings(
 
     if (!reply.isValid()) {
         printError(reply.error());
-        return;
+        return false;
     }
 
-    if (!reply.value())
-        return;
+    if (!reply.value()) {
+        fprintf(stderr, "Helper rejected the fan curve\n");
+        return false;
+    }
 
     Settings::setValue("Settings/fan1SpeedSettings", fan1Speed);
     Settings::setValue("Settings/fan2SpeedSettings", fan2Speed);
@@ -465,12 +467,13 @@ void Operate::setFanSettings(
     remember("fan2SpeedSettings", fan2Speed);
     remember("fan1TempSettings", fan1Temp);
     remember("fan2TempSettings", fan2Temp);
+    return true;
 }
 
-void Operate::setFanModeAdvanced(const bool enabled) const {
+void Operate::setFanModeAdvanced(const bool enabled, std::function<void()> onFailure) const {
     callAsync("setFanModeAdvanced", enabled, [enabled] {
         Settings::setValue("Settings/fanModeAdvanced", enabled);
-    });
+    }, std::move(onFailure));
 }
 
 
@@ -487,11 +490,11 @@ void Operate::loadSettings() const {
     if (Settings::isValueExist("Settings/UsbPowerShare"))
         setUsbPowerShareState(Settings::getValue("Settings/UsbPowerShare").toBool());
 
-    if (Settings::isValueExist("Settings/fanModeAdvanced"))
-        setFanModeAdvanced(Settings::getValue("Settings/fanModeAdvanced").toBool());
-    else if (getFanMode() == FanMode::Advanced) // enabled elsewhere, so it survives a wake-up
-        Settings::setValue("Settings/fanModeAdvanced", true);
+    restoreFanSettings();
+}
 
+// Writes the stored curve before the stored mode, as the helper does not activate an unsafe curve.
+void Operate::restoreFanSettings() const {
     QVector<int> fan1Speed = getFan1SpeedSettings();
     QVector<int> fan2Speed = getFan2SpeedSettings();
     QVector<int> fan1Temp = getFan1TempSettings();
@@ -515,14 +518,28 @@ void Operate::loadSettings() const {
     loadVector("Settings/fan1TempSettings", fan1Temp);
     loadVector("Settings/fan2TempSettings", fan2Temp);
 
-    if (hasFanSettings) {
-        setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
+    const bool curveApplied = !hasFanSettings || setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
+
+    if (!Settings::isValueExist("Settings/fanModeAdvanced")) {
+        if (getFanMode() == FanMode::Advanced) // enabled elsewhere, so it survives a wake-up
+            Settings::setValue("Settings/fanModeAdvanced", true);
+        return;
     }
+
+    // A failure only matters to the user while advanced fan control is in use.
+    const bool advanced = Settings::getValue("Settings/fanModeAdvanced").toBool();
+    auto *self = const_cast<Operate *>(this);
+    std::function<void()> onFailure;
+    if (advanced && !curveApplied)
+        emit self->fanCurveFailed();
+    else if (advanced)
+        onFailure = [self] { emit self->fanCurveFailed(); };
+    setFanModeAdvanced(advanced, std::move(onFailure));
 }
 
 void Operate::handleWakeEvent() const {
     if (Settings::isValueExist("Settings/fanModeAdvanced"))
-        setFanModeAdvanced(Settings::getValue("Settings/fanModeAdvanced").toBool());
+        restoreFanSettings();
 }
 
 // Handles the outstanding replies now, so what they confirm is saved before the app quits.

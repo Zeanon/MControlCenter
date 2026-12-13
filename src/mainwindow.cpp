@@ -20,6 +20,7 @@
 
 #include "./ui_mainwindow.h"
 #include "settings.h"
+#include "helper/service.h"
 
 #include <QMessageBox>
 #include <QSignalBlocker>
@@ -30,6 +31,7 @@ PowerMonitor powerMonitor;
 
 bool isActive = false;
 bool unsupportedEc = false;
+bool isRepairingFanCurve = false; // advanced mode was refused, the curve stays editable
 bool isUpdateDataError = false;
 
 MainWindow::MainWindow(QWidget *parent)
@@ -46,7 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
             if (unsupportedEc || !operate.updateEcData() || !isEcSupported())
                 return;
             setTabsEnabled(true);
-            isActive = true; // first, or updateMetrics does nothing
+            isActive = true; // first, so this can not run twice
             loadConfigs();
             updateMetrics();
         }
@@ -55,6 +57,8 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
     connect(&operate, &Operate::settingFailed, this, &MainWindow::restoreControls);
+    // Queued: a modal dialog must not hold up the caller.
+    connect(&operate, &Operate::fanCurveFailed, this, &MainWindow::showFanCurveError, Qt::QueuedConnection);
 
     connect(ui->advancedFanControlCheckBox, &QCheckBox::toggled, this, &MainWindow::setFanModeAdvanced);
 
@@ -389,9 +393,11 @@ void MainWindow::restoreControls() const {
 
 // Blocked, so that only the user's own clicks send a command to the helper.
 void MainWindow::showFanModeAdvanced(const bool advanced) const {
+    if (advanced)
+        isRepairingFanCurve = false;
     const QSignalBlocker blocker(ui->advancedFanControlCheckBox);
     ui->advancedFanControlCheckBox->setChecked(advanced);
-    ui->fanControlTabWidget->setEnabled(advanced);
+    ui->fanControlTabWidget->setEnabled(advanced || isRepairingFanCurve);
 }
 
 bool MainWindow::isEcSupported() {
@@ -439,6 +445,15 @@ void MainWindow::loadConfigs() const {
     updateTurboMode(operate.getTurboMode());
 
     updateFnMetaSwapState(operate.getFnMetaSwapState());
+}
+
+void MainWindow::showFanCurveError() const {
+    QMessageBox::warning(
+        nullptr,
+        this->windowTitle(),
+        tr("The fan curve could not be applied. The helper may be unreachable, writing to the embedded "
+           "controller may have failed, or the curve was rejected: temperatures must not decrease, and at "
+           "%1 °C and above the fan speed must be at least %2.").arg(fanGuardTemp).arg(fanGuardMinSpeed));
 }
 
 QString MainWindow::intToQString(const int value) const {
@@ -845,18 +860,37 @@ QVector<int> MainWindow::getFan2TempValues() const {
 }
 
 void MainWindow::setFanSpeedSettings() const {
-    operate.setFanSettings(
+    const bool applied = operate.setFanSettings(
         getFan1SpeedValues(),
         getFan2SpeedValues(),
         getFan1TempValues(),
         getFan2TempValues()
     );
-    // The sliders already show the applied curve, the helper's report redraws the rest.
-    checkFanSettingsChanged();
+
+    // Keep the edited values on failure, so they can be corrected.
+    if (applied) {
+        isRepairingFanCurve = false;
+        // The sliders already show the applied curve, the helper's report redraws the rest.
+        checkFanSettingsChanged();
+    } else
+        showFanCurveError();
 }
 
 void MainWindow::setFanModeAdvanced(const bool enabled) const {
-    operate.setFanModeAdvanced(enabled);
+    isRepairingFanCurve = false;
+    std::function<void()> onFailure;
+    if (enabled) {
+        onFailure = [this]() {
+            // Deferred until the controls are restored. The curve stays editable, as it may be the reason.
+            QTimer::singleShot(0, this, [this]() {
+                isRepairingFanCurve = true;
+                ui->fanControlTabWidget->setEnabled(true);
+                checkFanSettingsChanged();
+                showFanCurveError();
+            });
+        };
+    }
+    operate.setFanModeAdvanced(enabled, std::move(onFailure));
     ui->fanControlTabWidget->setEnabled(enabled);
     ui->fanSpeedResetButton->setEnabled(enabled);
     ui->fanSpeedApplyButton->setEnabled(enabled);
@@ -904,7 +938,8 @@ void MainWindow::timerSleepTimeout() {
     timeLastWatcherInterval = timeNow;
     if (msecsSinceTimeout > timerSleepWatcher.interval() + 5000) {
         // Went to sleep for at least 5 seconds
-        operate.handleWakeEvent();
+        if (isActive) // nothing is written to an unsupported EC
+            operate.handleWakeEvent();
     }
 }
 

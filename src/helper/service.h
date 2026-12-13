@@ -16,6 +16,12 @@
  * with MControlCenter. If not, see <https://www.gnu.org/licenses/>.
  */
 
+// Fan curve safety limits, enforced by the helper and shown by the app: whenever the temperature is
+// at or above fanGuardTemp, the active curve step must have at least fanGuardMinSpeed.
+constexpr int fanGuardTemp = 85;
+constexpr int fanGuardMinSpeed = 60;
+constexpr int fanMaxSpeed = 150; // upper end of the sliders in the UI
+
 #define SERVICE_NAME "mcontrolcenter.helper"
 #define INTERFACE_NAME "dmitry_s93.MControlCenter"
 #define INTERFACE_NAME_MSI_EC "BeardOverflow.msi_ec"

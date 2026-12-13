@@ -346,6 +346,10 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The fan curve could not be applied. The helper may be unreachable, writing to the embedded controller may have failed, or the curve was rejected: temperatures must not decrease, and at %1 °C and above the fan speed must be at least %2.</source>
+        <translation>Die Lüfterkurve konnte nicht angewendet werden. Möglicherweise ist der Helper nicht erreichbar, das Schreiben in den Embedded Controller ist fehlgeschlagen oder die Kurve wurde abgelehnt: Die Temperaturen dürfen nicht fallen, und ab %1 °C muss die Lüfterdrehzahl mindestens %2 betragen.</translation>
+    </message>
+    <message>
         <source>The ec_sys module could not be detected, it is required to control the embedded controller.</source>
         <translation type="unfinished"></translation>
     </message>

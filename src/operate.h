@@ -110,13 +110,13 @@ public:
     void setCoolerBoostState(bool enabled) const;
     void setTurboMode(bool enabled) const;
     void setUserMode(UserMode userMode) const;
-    void setFanSettings(
+    bool setFanSettings(
         const QVector<int> &fan1Speed,
         const QVector<int> &fan2Speed,
         const QVector<int> &fan1Temp,
         const QVector<int> &fan2Temp
     ) const;
-    void setFanModeAdvanced(bool enabled) const;
+    void setFanModeAdvanced(bool enabled, std::function<void()> onFailure = {}) const;
 
 
     void loadSettings() const;
@@ -140,6 +140,7 @@ private:
         const char *key,
         const QVariant &fallback = {}
     ) const;
+    void restoreFanSettings() const;
     void redrawSkippedReport();
     QVector<int> intList(const QVariantMap &snapshot, const char *key) const;
     void printError(const QDBusError &error) const;
@@ -155,6 +156,7 @@ signals:
     void metricsUpdated();
     void configurationUpdated();
     void settingFailed();
+    void fanCurveFailed(); // the stored fan settings could not be restored
 };
 
 #endif // OPERATE_H

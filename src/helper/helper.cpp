@@ -121,6 +121,20 @@ namespace {
             );
     }
 
+    // speeds[0] applies below temps[0], speeds[i] from temps[i - 1] on.
+    static inline bool isSafeCurve(const QList<int> &speeds, const QList<int> &temps) {
+        if (!isValidSettings(speeds, fanSpeedSettingsCount) ||
+            !isValidSettings(temps, fanTempSettingsCount) ||
+            !std::is_sorted(temps.cbegin(), temps.cend()))
+            return false;
+        for (int i = 0; i < speeds.size(); ++i) {
+            const bool reachesGuardTemp = i == temps.size() || temps.at(i) > fanGuardTemp;
+            if (speeds.at(i) > fanMaxSpeed || (reachesGuardTemp && speeds.at(i) < fanGuardMinSpeed))
+                return false;
+        }
+        return true;
+    }
+
     static inline bool writeSettings(ReadWrite &rw, const QList<int> &values, const int expectedSize,
                     const uint8_t startAddress) {
         if (!isValidSettings(values, expectedSize)) {
@@ -500,21 +514,30 @@ bool Helper::setFanSettings(
     const QList<int> &fan2Temp
 ) {
     // Alle vier Kurven vor dem Schreiben validieren.
-    if (!isValidSettings(fan1Speed, fanSpeedSettingsCount) ||
-        !isValidSettings(fan2Speed, fanSpeedSettingsCount) ||
-        !isValidSettings(fan1Temp, fanTempSettingsCount) ||
-        !isValidSettings(fan2Temp, fanTempSettingsCount)) {
-        return false;
-    }
-
+    // Compare against the current EC contents, not a cached copy.
     if (!updateData())
         return false;
 
+    // Devices with a single fan have an all-zero fan 2 table. It is left untouched if the caller also
+    // sends all zeros; any other fan 2 curve is checked and written, so a zeroed table can be repaired.
+    const QList<int> currentFan2 = getFan2SpeedSettings();
+    const auto isAllZero = [](const QList<int> &values) {
+        return std::all_of(values.cbegin(), values.cend(), [](const int v) { return v == 0; });
+    };
+    const bool writeFan2 = !(isAllZero(currentFan2) && isAllZero(fan2Speed));
+
+    if (!isSafeCurve(fan1Speed, fan1Temp) || (writeFan2 && !isSafeCurve(fan2Speed, fan2Temp))) {
+        fprintf(stderr, "Rejected unsafe or malformed fan curve\n");
+        return false;
+    }
+
     // Alle vier Kurven schreiben.
     bool ok = writeSettings(rw, fan1Speed, fanSpeedSettingsCount, fan1SpeedSettingStartAddress);
-    ok = writeSettings(rw, fan2Speed, fanSpeedSettingsCount, fan2SpeedSettingStartAddress) && ok;
     ok = writeSettings(rw, fan1Temp, fanTempSettingsCount, fan1TempSettingStartAddress) && ok;
-    ok = writeSettings(rw, fan2Temp, fanTempSettingsCount, fan2TempSettingStartAddress) && ok;
+    if (writeFan2) {
+        ok = writeSettings(rw, fan2Speed, fanSpeedSettingsCount, fan2SpeedSettingStartAddress) && ok;
+        ok = writeSettings(rw, fan2Temp, fanTempSettingsCount, fan2TempSettingStartAddress) && ok;
+    }
 
     // Status nur einmal aktualisieren.
     scheduleStatusCheck();
@@ -535,6 +558,16 @@ bool Helper::setFanModeAdvanced(const bool enabled) {
     }
     if (current == new_value)
         return true;
+    if (enabled) {
+        // The EC may still hold a curve that setFanSettings would refuse.
+        const QList<int> fan2Speed = getFan2SpeedSettings();
+        const bool hasFan2 = std::any_of(fan2Speed.cbegin(), fan2Speed.cend(), [](const int v) { return v != 0; });
+        if (!isSafeCurve(getFan1SpeedSettings(), getFan1TempSettings()) ||
+            (hasFan2 && !isSafeCurve(fan2Speed, getFan2TempSettings()))) {
+            fprintf(stderr, "Refused to activate the unsafe fan curve in the EC\n");
+            return false;
+        }
+    }
     const bool ok = rw.writeToFile(fanModeAddress, new_value);
     scheduleStatusCheck();
     return ok;
