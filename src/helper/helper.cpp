@@ -302,7 +302,8 @@ QString Helper::getEcVersion() const {
 QString Helper::getEcBuild() const {
     const std::string build = ecData().mid(0xAC, 16).toStdString();
     if (build.size() < 16) return QString::fromStdString(build);
-    return QString::fromStdString(build.substr(0, 2) + "/" + build.substr(2, 2) + "/" + build.substr(4, 4) + " " + build.substr(8, 8));
+    // Stored as MMDDYYYY followed by the time, shown as dd.mm.yyyy.
+    return QString::fromStdString(build.substr(2, 2) + "." + build.substr(0, 2) + "." + build.substr(4, 4) + " " + build.substr(8, 8));
 }
 
 QString Helper::getModelName() const {
