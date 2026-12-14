@@ -28,6 +28,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Maximum Performance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Battery</source>
         <translation type="unfinished"></translation>
     </message>
@@ -61,6 +65,10 @@
     </message>
     <message>
         <source>Auto turn off in 10 sec</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt;) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt; acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC&lt;/span&gt; or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS&lt;/span&gt; drivers. EC_SYS is part of the Linux kernel, ACPI_EC is a separate module that has to be installed. If your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -244,6 +252,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The fan curve could not be applied. The helper may be unreachable, writing to the embedded controller may have failed, or the curve was rejected: temperatures must not decrease, and at %1 °C and above the fan speed must be at least %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Couldn&apos;t connect to UPower to get charger status.
 Make sure that UPower is installed and running then restart the system.</source>
         <translation type="unfinished"></translation>
@@ -251,10 +263,6 @@ Make sure that UPower is installed and running then restart the system.</source>
     <message>
         <source>Couldn&apos;t connect to Power Profiles Daemon.
 Make sure that either Power Profiles Daemon or TuneD is installed and restart the system.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (MCC) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;MCC acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC &lt;/span&gt; or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS &lt;/span&gt;drivers that already exist in the Linux kernel, if your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -327,10 +335,6 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
     </message>
     <message>
         <source>Pen charge:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Full Performance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

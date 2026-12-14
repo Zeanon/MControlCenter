@@ -48,6 +48,7 @@ set(TS_FILES
     src/i18n/MControlCenter_fr.ts
     src/i18n/MControlCenter_hu.ts
     src/i18n/MControlCenter_it.ts
+    src/i18n/MControlCenter_lt.ts
     src/i18n/MControlCenter_nb.ts
     src/i18n/MControlCenter_nl_NL.ts
     src/i18n/MControlCenter_pt_BR.ts
