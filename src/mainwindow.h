@@ -101,6 +101,8 @@ private:
 
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
+    void changeEvent(QEvent *event);
+    void updateLinkRowHeights() const;
     void quitApp() const;
 
     QTimer timerSleepWatcher;

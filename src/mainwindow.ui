@@ -2204,12 +2204,6 @@
           </item>
           <item row="3" column="0">
            <widget class="QLabel" name="gitHubLabel">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string>MCC GitHub:</string>
             </property>
@@ -2217,12 +2211,6 @@
           </item>
           <item row="3" column="1">
            <widget class="QLabel" name="gitHubValueLabel">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/MControlCenter&quot;&gt;https://github.com/Zeanon/MControlCenter&lt;/a&gt;</string>
             </property>
@@ -2236,12 +2224,6 @@
           </item>
           <item row="4" column="0">
            <widget class="QLabel" name="bugTrackerLabel">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string>MCC Bug Tracker:</string>
             </property>
@@ -2249,12 +2231,6 @@
           </item>
           <item row="4" column="1">
            <widget class="QLabel" name="bugTrackerValueLabel">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/MControlCenter/issues&quot;&gt;https://github.com/Zeanon/MControlCenter/issues&lt;/a&gt;</string>
             </property>
@@ -2268,12 +2244,6 @@
           </item>
           <item row="5" column="0">
            <widget class="QLabel" name="label_12">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string>ACPI_EC GitHub:</string>
             </property>
@@ -2281,12 +2251,6 @@
           </item>
           <item row="5" column="1">
            <widget class="QLabel" name="AcpiEcGitHubLabel">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>21</height>
-             </size>
-            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/acpi_ec&quot;&gt;https://github.com/Zeanon/acpi_ec&lt;/a&gt;</string>
             </property>

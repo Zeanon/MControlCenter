@@ -24,7 +24,10 @@
 
 #include <QMessageBox>
 #include <QSignalBlocker>
+#include <QTextDocument>
 #include <QTimer>
+
+#include <cmath>
 
 Operate operate;
 PowerMonitor powerMonitor;
@@ -37,6 +40,8 @@ bool isUpdateDataError = false;
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+
+    updateLinkRowHeights();
 
     connect(&operate, &Operate::metricsUpdated,
             this, &MainWindow::updateMetrics);
@@ -908,6 +913,33 @@ void MainWindow::checkFanSettingsChanged() const {
 void MainWindow::showEvent(QShowEvent *event) {
     operate.startMonitoring();
     activateWindow();
+}
+
+void MainWindow::updateLinkRowHeights() const {
+    // The layout would give these rows less than their size hint, which cuts off the links.
+    for (QLabel *label: {ui->gitHubLabel, ui->gitHubValueLabel, ui->bugTrackerLabel,
+                         ui->bugTrackerValueLabel, ui->label_12, ui->AcpiEcGitHubLabel}) {
+        // Not sizeHint(): QLabel caches it together with the old minimum height.
+        QTextDocument document;
+        document.setDefaultFont(label->font());
+        document.setDocumentMargin(0);
+        const QString text = label->text();
+        if (Qt::mightBeRichText(text))
+            document.setHtml(text);
+        else
+            document.setPlainText(text);
+        label->setMinimumHeight(static_cast<int>(std::ceil(document.size().height())));
+        // Drops the size hint the label cached with the old minimum height.
+        label->setText(QString());
+        label->setText(text);
+    }
+}
+
+void MainWindow::changeEvent(QEvent *event) {
+    QMainWindow::changeEvent(event);
+    // The labels get their new font only after this event, so measure afterwards.
+    if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
+        QTimer::singleShot(0, this, &MainWindow::updateLinkRowHeights);
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
