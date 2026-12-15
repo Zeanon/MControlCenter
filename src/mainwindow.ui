@@ -2114,7 +2114,7 @@
         <item row="0" column="0" colspan="3">
          <widget class="QLabel" name="label_3">
           <property name="text">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt;) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt; acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC&lt;/span&gt; or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS&lt;/span&gt; drivers. EC_SYS is part of the Linux kernel, ACPI_EC is a separate module that has to be installed. If your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt;) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt; acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC&lt;/span&gt; (separate module) or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS&lt;/span&gt; (part of the kernel) drivers. If your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignmentFlag::AlignJustify|Qt::AlignmentFlag::AlignVCenter</set>
@@ -2204,6 +2204,12 @@
           </item>
           <item row="3" column="0">
            <widget class="QLabel" name="gitHubLabel">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string>MCC GitHub:</string>
             </property>
@@ -2211,6 +2217,12 @@
           </item>
           <item row="3" column="1">
            <widget class="QLabel" name="gitHubValueLabel">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/MControlCenter&quot;&gt;https://github.com/Zeanon/MControlCenter&lt;/a&gt;</string>
             </property>
@@ -2224,6 +2236,12 @@
           </item>
           <item row="4" column="0">
            <widget class="QLabel" name="bugTrackerLabel">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string>MCC Bug Tracker:</string>
             </property>
@@ -2231,6 +2249,12 @@
           </item>
           <item row="4" column="1">
            <widget class="QLabel" name="bugTrackerValueLabel">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/MControlCenter/issues&quot;&gt;https://github.com/Zeanon/MControlCenter/issues&lt;/a&gt;</string>
             </property>
@@ -2244,6 +2268,12 @@
           </item>
           <item row="5" column="0">
            <widget class="QLabel" name="label_12">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string>ACPI_EC GitHub:</string>
             </property>
@@ -2251,6 +2281,12 @@
           </item>
           <item row="5" column="1">
            <widget class="QLabel" name="AcpiEcGitHubLabel">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>21</height>
+             </size>
+            </property>
             <property name="text">
              <string notr="true">&lt;a href=&quot;https://github.com/Zeanon/acpi_ec&quot;&gt;https://github.com/Zeanon/acpi_ec&lt;/a&gt;</string>
             </property>

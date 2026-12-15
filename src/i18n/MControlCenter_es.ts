@@ -176,6 +176,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt;) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt; acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC&lt;/span&gt; (separate module) or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS&lt;/span&gt; (part of the kernel) drivers. If your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>-</source>
         <translation type="unfinished"></translation>
     </message>
@@ -233,10 +237,6 @@
     </message>
     <message>
         <source>Fan 2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MC&lt;/span&gt;ontrol&lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt;enter (&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt;) is an application that allows you to change the settings of MSI laptops running Linux.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;MCC&lt;/span&gt; acts as a graphical interface for the &lt;span style=&quot; font-weight:700;&quot;&gt;ACPI_EC&lt;/span&gt; or &lt;span style=&quot; font-weight:700;&quot;&gt;EC_SYS&lt;/span&gt; drivers. EC_SYS is part of the Linux kernel, ACPI_EC is a separate module that has to be installed. If your device is not supported (grey buttons/limited in-app functionality), please visit the acpi_ec github page to get help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
