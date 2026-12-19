@@ -287,6 +287,7 @@ void MainWindow::loadSettings() const {
         Settings::setValue("Settings/CustomBatteryThreshold", 50);
     }
     ui->customBatteryThresholdSpinBox->setValue(Settings::getValue("Settings/CustomBatteryThreshold").toInt());
+    shownBatteryThreshold = 0; // so a limit set outside the app is put into the field again
     setCustomBatteryTrayLabel(ui->customBatteryThresholdSpinBox->value());
     if (!Settings::isValueExist("Settings/BatteryThresholdSetting")) {
         switch (operate.getBatteryThreshold()) {
@@ -499,8 +500,13 @@ void MainWindow::updateBatteryThreshold(uint8_t batteryThreshold) const {
             : Settings::getValue("Settings/CustomBatteryThreshold").toInt();
     if (batteryThreshold == 0) // not read yet, or never set
         batteryThreshold = expected;
-    else if (batteryThreshold != expected) // changed from outside the app, show what is set
+    else if (batteryThreshold != expected) { // changed from outside the app, show what is set
         choice = batteryThreshold == 100 ? 0 : batteryThreshold == 80 ? 1 : batteryThreshold == 60 ? 2 : 3;
+        // Only when the value is new, so later updates do not undo what is being typed.
+        if (choice == 3 && batteryThreshold != shownBatteryThreshold)
+            ui->customBatteryThresholdSpinBox->setValue(batteryThreshold);
+    }
+    shownBatteryThreshold = batteryThreshold;
 
     switch (choice) {
         case 0:
@@ -520,7 +526,6 @@ void MainWindow::updateBatteryThreshold(uint8_t batteryThreshold) const {
             ui->customBatteryThresholdRadioButton->setChecked(true);
             ui->customBatteryApplyButton->setEnabled(
                     batteryThreshold != ui->customBatteryThresholdSpinBox->value());
-            setCustomBatteryTrayLabel(batteryThreshold);
             customBatteryAction->setChecked(true);
             break;
     }
@@ -771,7 +776,9 @@ void MainWindow::setBestBattery() const {
 }
 
 void MainWindow::setCustomBattery() const {
-    uint8_t battery_threshold = Settings::getValue("Settings/CustomBatteryThreshold").toInt();
+    // What the spin box shows, which may be a value set outside the app.
+    const uint8_t battery_threshold = ui->customBatteryThresholdSpinBox->value();
+    Settings::setValue("Settings/CustomBatteryThreshold", battery_threshold);
     selectBatteryThreshold(battery_threshold, BatteryThreshold::Custom);
     updateBatteryThreshold(battery_threshold);
 }
@@ -1067,12 +1074,13 @@ void MainWindow::on_customBatteryThresholdRadioButton_clicked(const bool checked
 }
 
 void MainWindow::on_customBatteryThresholdSpinBox_valueChanged(const int threshold) const {
+    // The tray entry applies what the spin box shows.
+    setCustomBatteryTrayLabel(threshold);
     ui->customBatteryApplyButton->setEnabled(
             ui->customBatteryThresholdRadioButton->isChecked() && operate.getBatteryThreshold() != threshold);
 }
 
 void MainWindow::on_customBatteryApplyButton_clicked() const {
-    Settings::setValue("Settings/CustomBatteryThreshold", ui->customBatteryThresholdSpinBox->value());
     setCustomBattery();
 }
 

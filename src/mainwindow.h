@@ -105,6 +105,8 @@ private:
     void updateLinkRowHeights() const;
     void quitApp() const;
 
+    mutable uint8_t shownBatteryThreshold = 0;
+
     QTimer timerSleepWatcher;
     qint64 timeLastWatcherInterval = 0;
     void timerSleepTimeout();
