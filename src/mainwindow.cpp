@@ -753,11 +753,36 @@ void MainWindow::updateFanSpeedSettings() const {
 
 // Remembers the choice right away, so the UI shows it, and takes it back if the helper does not confirm.
 void MainWindow::selectBatteryThreshold(const uint8_t value, const BatteryThreshold choice) const {
-    const QVariant previous = Settings::getValue("Settings/BatteryThresholdSetting");
+    // Stored right away, as the controls are drawn from it. The last confirmed values are kept for a failure.
+    if (pendingThresholdWrites++ == 0) {
+        confirmedThresholdChoice = Settings::getValue("Settings/BatteryThresholdSetting");
+        confirmedCustomThreshold = Settings::getValue("Settings/CustomBatteryThreshold");
+    }
     Settings::setValue("Settings/BatteryThresholdSetting", choice);
-    operate.setBatteryThreshold(value, [previous] {
-        Settings::setValue("Settings/BatteryThresholdSetting", previous);
+    if (choice == BatteryThreshold::Custom)
+        Settings::setValue("Settings/CustomBatteryThreshold", value);
+
+    operate.setBatteryThreshold(value, [this, choice, value] {
+        confirmedThresholdChoice = static_cast<int>(choice);
+        if (choice == BatteryThreshold::Custom) // only its own write confirms the custom value
+            confirmedCustomThreshold = value;
+        finishThresholdWrite();
+    }, [this] {
+        finishThresholdWrite();
     });
+}
+
+// Once all writes are answered, only what the helper confirmed stays stored.
+void MainWindow::finishThresholdWrite() const {
+    if (--pendingThresholdWrites > 0)
+        return;
+    Settings::setValue("Settings/BatteryThresholdSetting", confirmedThresholdChoice);
+    if (Settings::getValue("Settings/CustomBatteryThreshold").toInt() == confirmedCustomThreshold.toInt())
+        return;
+    Settings::setValue("Settings/CustomBatteryThreshold", confirmedCustomThreshold);
+    // The rejected value must not stay in the field, the next click would apply it.
+    ui->customBatteryThresholdSpinBox->setValue(confirmedCustomThreshold.toInt());
+    shownBatteryThreshold = 0;
 }
 
 void MainWindow::setBestMobility() const {
@@ -778,7 +803,6 @@ void MainWindow::setBestBattery() const {
 void MainWindow::setCustomBattery() const {
     // What the spin box shows, which may be a value set outside the app.
     const uint8_t battery_threshold = ui->customBatteryThresholdSpinBox->value();
-    Settings::setValue("Settings/CustomBatteryThreshold", battery_threshold);
     selectBatteryThreshold(battery_threshold, BatteryThreshold::Custom);
     updateBatteryThreshold(battery_threshold);
 }
@@ -1091,6 +1115,7 @@ void MainWindow::on_clearSettingsButton_clicked() const {
 }
 
 void MainWindow::clearSettings() const {
+    operate.waitForPendingCalls(); // or their replies would store old values again
     Settings::clear();
     loadSettings();
 }

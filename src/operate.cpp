@@ -368,8 +368,9 @@ void Operate::redrawSkippedReport() {
     });
 }
 
-void Operate::setBatteryThreshold(const uint8_t value, std::function<void()> onFailure) const {
-    callAsync("setBatteryThreshold", static_cast<int>(value), {}, std::move(onFailure));
+void Operate::setBatteryThreshold(const uint8_t value, std::function<void()> onSuccess,
+                                  std::function<void()> onFailure) const {
+    callAsync("setBatteryThreshold", static_cast<int>(value), std::move(onSuccess), std::move(onFailure));
 }
 
 void Operate::setKeyboardBacklightMode(const uint8_t value) const {

@@ -101,7 +101,8 @@ public:
     [[nodiscard]] UserMode getUserMode() const;
     [[nodiscard]] FanMode getFanMode() const;
 
-    void setBatteryThreshold(uint8_t value, std::function<void()> onFailure = {}) const;
+    void setBatteryThreshold(uint8_t value, std::function<void()> onSuccess = {},
+                             std::function<void()> onFailure = {}) const;
     void setKeyboardBacklightMode(uint8_t value) const;
     void setKeyboardBrightness(uint8_t value) const;
     void setUsbPowerShareState(bool enabled) const;

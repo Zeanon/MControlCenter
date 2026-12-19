@@ -105,7 +105,11 @@ private:
     void updateLinkRowHeights() const;
     void quitApp() const;
 
+    void finishThresholdWrite() const;
     mutable uint8_t shownBatteryThreshold = 0;
+    mutable int pendingThresholdWrites = 0;
+    mutable QVariant confirmedThresholdChoice;
+    mutable QVariant confirmedCustomThreshold;
 
     QTimer timerSleepWatcher;
     qint64 timeLastWatcherInterval = 0;
