@@ -323,9 +323,16 @@ QVector<int> Operate::getFan2TempSettings() const {
 
 void Operate::callAsync(const char *method, const QVariant &arg, std::function<void()> onSuccess,
                         std::function<void()> onFailure) const {
-    if (!iface)
-        return;
     auto *self = const_cast<Operate *>(this);
+    if (!iface) {
+        // Fails like a refused call, and also only after the caller is done.
+        QTimer::singleShot(0, self, [self, onFailure = std::move(onFailure)] {
+            if (onFailure)
+                onFailure();
+            emit self->settingFailed();
+        });
+        return;
+    }
     // asyncCall does not convert argument types, so they have to match the helper's signature exactly.
     ++pendingCalls;
     auto *watcher = new QDBusPendingCallWatcher(iface->asyncCall(method, arg), self);

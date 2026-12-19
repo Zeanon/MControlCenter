@@ -769,6 +769,8 @@ void MainWindow::selectBatteryThreshold(const uint8_t value, const BatteryThresh
         finishThresholdWrite();
     }, [this] {
         finishThresholdWrite();
+        if (!isActive) // restoreControls does not redraw then
+            updateBatteryThreshold(operate.getBatteryThreshold());
     });
 }
 
