@@ -505,24 +505,29 @@ void Operate::restoreFanSettings() const {
     QVector<int> fan2Temp = getFan2TempSettings();
 
     bool hasFanSettings = false;
+    bool corruptFanSettings = false;
 
     // Keep the device values for any curve whose stored setting is missing or corrupt.
-    const auto loadVector = [&hasFanSettings](const char *key, QVector<int> &target) {
+    const auto loadVector = [&hasFanSettings, &corruptFanSettings](const char *key, QVector<int> &target, const int size) {
         if (!Settings::isValueExist(key))
             return;
         const QVector<int> stored = Settings::getValueVector(key);
-        if (stored.isEmpty())
+        if (stored.size() != size) {
+            corruptFanSettings = true;
             return;
+        }
         target = stored;
         hasFanSettings = true;
     };
 
-    loadVector("Settings/fan1SpeedSettings", fan1Speed);
-    loadVector("Settings/fan2SpeedSettings", fan2Speed);
-    loadVector("Settings/fan1TempSettings", fan1Temp);
-    loadVector("Settings/fan2TempSettings", fan2Temp);
+    loadVector("Settings/fan1SpeedSettings", fan1Speed, fanSpeedSettingsCount);
+    loadVector("Settings/fan2SpeedSettings", fan2Speed, fanSpeedSettingsCount);
+    loadVector("Settings/fan1TempSettings", fan1Temp, fanTempSettingsCount);
+    loadVector("Settings/fan2TempSettings", fan2Temp, fanTempSettingsCount);
 
-    const bool curveApplied = !hasFanSettings || setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
+    // The intact curves are written even if another one is corrupt.
+    const bool written = !hasFanSettings || setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
+    const bool curveApplied = written && !corruptFanSettings;
 
     if (!Settings::isValueExist("Settings/fanModeAdvanced")) {
         if (getFanMode() == FanMode::Advanced) // enabled elsewhere, so it survives a wake-up
@@ -534,9 +539,12 @@ void Operate::restoreFanSettings() const {
     const bool advanced = Settings::getValue("Settings/fanModeAdvanced").toBool();
     auto *self = const_cast<Operate *>(this);
     std::function<void()> onFailure;
-    if (advanced && !curveApplied)
+    if (advanced && !curveApplied) {
+        // Not switched on with a curve other than the stored one.
         emit self->fanCurveFailed();
-    else if (advanced)
+        return;
+    }
+    if (advanced)
         onFailure = [self] { emit self->fanCurveFailed(); };
     setFanModeAdvanced(advanced, std::move(onFailure));
 }

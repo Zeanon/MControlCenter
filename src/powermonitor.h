@@ -21,6 +21,8 @@
 
 #include <QObject>
 
+#include <optional>
+
 enum class PowerProfile {
     Performance,
     Balanced,
@@ -44,7 +46,7 @@ public:
     Q_ENUM(PowerProfile)
 
 private:
-    bool parseChargerState(uint state) const;
+    std::optional<bool> parseChargerState(uint state) const;
     PowerProfile parsePowerProfile(const QString &profile) const;
 
     bool isUPowerConnected = false;

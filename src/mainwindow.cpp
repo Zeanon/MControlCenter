@@ -310,7 +310,7 @@ void MainWindow::loadSettings() const {
         Settings::setValue("Settings/TurboMode", false);
     }
 
-    updateBatteryThreshold(Settings::getValue("Settings/CustomBatteryThreshold").toInt());
+    updateBatteryThreshold(operate.getBatteryThreshold());
 }
 
 void MainWindow::setUpdateDataError(const bool error) {
@@ -473,15 +473,16 @@ void MainWindow::updateBatteryCharge() const {
 
 void MainWindow::updatePenCharge() const {
     uint8_t penChargeValue = 0;
+    bool hasCharge = false;
     QFile presenceFile("/sys/class/power_supply/hid-0018:04F3:4516.0002-battery-7/present");
     QFile capacityFile("/sys/class/power_supply/hid-0018:04F3:4516.0002-battery-7/capacity");
     if (!presenceFile.open(QIODevice::ReadOnly) || presenceFile.readAll().toInt() == 0) {
         goto hide;
     }
     if (capacityFile.open(QIODevice::ReadOnly)) {
-        penChargeValue = capacityFile.readAll().toInt();
+        penChargeValue = capacityFile.readAll().trimmed().toUInt(&hasCharge);
     }
-    if (penChargeValue > 0) {
+    if (hasCharge) {
         ui->penChargeLabel->setVisible(true);
         ui->penChargeValueLabel->setVisible(true);
         ui->penChargeValueLabel->setText(intToQString(penChargeValue) + " %");
@@ -493,7 +494,15 @@ hide:
 }
 
 void MainWindow::updateBatteryThreshold(uint8_t batteryThreshold) const {
-    switch (Settings::getValue("Settings/BatteryThresholdSetting").toInt()) {
+    int choice = Settings::getValue("Settings/BatteryThresholdSetting").toInt();
+    const int expected = choice == 0 ? 100 : choice == 1 ? 80 : choice == 2 ? 60
+            : Settings::getValue("Settings/CustomBatteryThreshold").toInt();
+    if (batteryThreshold == 0) // not read yet, or never set
+        batteryThreshold = expected;
+    else if (batteryThreshold != expected) // changed from outside the app, show what is set
+        choice = batteryThreshold == 100 ? 0 : batteryThreshold == 80 ? 1 : batteryThreshold == 60 ? 2 : 3;
+
+    switch (choice) {
         case 0:
             ui->bestMobilityRadioButton->setChecked(true);
             batteryThreshold = 100;
@@ -1179,6 +1188,7 @@ void MainWindow::on_autoPPDCheckBox_clicked(const bool checked) const {
     } else {
         ui->autoPPDCheckBox->setChecked(false);
         autoPPDMode->setChecked(false);
+        powerMonitor.disconnectFromPowerProfiles();
 
         ui->performanceModeRadioButton->setEnabled(true);
         ui->balancedModeRadioButton->setEnabled(true);

@@ -29,7 +29,7 @@ bool PowerMonitor::connectToUpower() {
 
     auto bus = QDBusConnection::systemBus();
 
-    if (!bus.interface()->isServiceRegistered("org.freedesktop.UPower")) {
+    if (!bus.isConnected() || !bus.interface()->isServiceRegistered("org.freedesktop.UPower")) {
         return false;
     }
 
@@ -75,10 +75,8 @@ void PowerMonitor::queryChargerState() const {
             return;
         }
 
-        uint state = reply.value().toUInt();
-        bool connected = parseChargerState(state);
-
-        emit currentChargerState(connected);
+        if (const auto connected = parseChargerState(reply.value().toUInt()))
+            emit currentChargerState(*connected);
     }
 }
 
@@ -94,13 +92,11 @@ void PowerMonitor::onChargerStateChanged(
     if (!changedProps.contains("State"))
         return;
 
-    uint state = changedProps.value("State").toUInt();
-    bool connected = parseChargerState(state);
-
-    emit currentChargerState(connected);
+    if (const auto connected = parseChargerState(changedProps.value("State").toUInt()))
+        emit currentChargerState(*connected);
 }
 
-bool PowerMonitor::parseChargerState(uint state) const {
+std::optional<bool> PowerMonitor::parseChargerState(uint state) const {
     switch (state) {
         case 1: // Charging
         case 4: // Fully charged
@@ -110,8 +106,10 @@ bool PowerMonitor::parseChargerState(uint state) const {
         case 2: // Discharging
         case 3: // Empty
         case 6: // Pending discharge
-        default:
             return false;
+
+        default: // Unknown, keep the current profile
+            return std::nullopt;
     }
 }
 
@@ -122,7 +120,7 @@ bool PowerMonitor::connectToPowerProfiles() {
 
     auto bus = QDBusConnection::systemBus();
 
-    if (!bus.interface()->isServiceRegistered("net.hadess.PowerProfiles")) {
+    if (!bus.isConnected() || !bus.interface()->isServiceRegistered("net.hadess.PowerProfiles")) {
         return false;
     }
 
