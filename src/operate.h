@@ -114,9 +114,14 @@ public:
         const QVector<int> &fan1Speed,
         const QVector<int> &fan2Speed,
         const QVector<int> &fan1Temp,
-        const QVector<int> &fan2Temp
+        const QVector<int> &fan2Temp,
+        bool store = true // false keeps the stored settings as they are
     ) const;
     void setFanModeAdvanced(bool enabled, std::function<void()> onFailure = {}) const;
+    [[nodiscard]] bool hasUnrestoredFanSettings() const;
+    void resetFanSettingsWarning() const;
+    // Keep stored values available for editing after a failed restore.
+    [[nodiscard]] QVector<int> getFanCurveToEdit(const char *key, const QVector<int> &device) const;
 
 
     void loadSettings() const;
@@ -124,6 +129,8 @@ public:
     void waitForPendingCalls() const;
 
 private:
+    mutable bool corruptFanSettings = false; // a stored curve could not be restored
+    mutable bool fanRestoreFailed = false;
     QDBusInterface *iface = nullptr;
 
     mutable int pendingCalls = 0;

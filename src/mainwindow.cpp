@@ -63,7 +63,16 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(&operate, &Operate::settingFailed, this, &MainWindow::restoreControls);
     // Queued: a modal dialog must not hold up the caller.
-    connect(&operate, &Operate::fanCurveFailed, this, &MainWindow::showFanCurveError, Qt::QueuedConnection);
+    connect(&operate, &Operate::fanCurveFailed, this, [this] {
+        if (operate.hasUnrestoredFanSettings() && !ui->fanSpeedResetButton->isEnabled())
+            updateFanSpeedSettings();
+        if (operate.getFanMode() != FanMode::Advanced) {
+            isRepairingFanCurve = true;
+            ui->fanControlTabWidget->setEnabled(true);
+            checkFanSettingsChanged();
+        }
+        showFanCurveError();
+    }, Qt::QueuedConnection);
 
     connect(ui->advancedFanControlCheckBox, &QCheckBox::toggled, this, &MainWindow::setFanModeAdvanced);
 
@@ -365,11 +374,14 @@ void MainWindow::updateConfiguration() const
     updateCoolerBoostState(operate.getCoolerBoostState());
     updateBatteryThreshold(operate.getBatteryThreshold());
 
+    // Also while the curves are not redrawn, the mode may have changed.
+    showFanModeAdvanced(operate.getFanMode() == FanMode::Advanced);
+
     // Preserve locally edited fan curves while they are not yet applied.
-    if (ui->fanSpeedApplyButton->isEnabled())
+    if (ui->fanSpeedResetButton->isEnabled())
         checkFanSettingsChanged();
 
-    if (!ui->fanSpeedApplyButton->isEnabled())
+    if (!ui->fanSpeedResetButton->isEnabled())
         updateFanSpeedSettings();
 
     updateKeyboardBacklightMode(operate.getKeyboardBacklightMode());
@@ -391,7 +403,7 @@ void MainWindow::restoreControls() const {
     showFanModeAdvanced(advanced);
     if (advanced) {
         checkFanSettingsChanged();
-    } else {
+    } else if (!isRepairingFanCurve) { // else the next report would redraw over the edits
         ui->fanSpeedResetButton->setEnabled(false);
         ui->fanSpeedApplyButton->setEnabled(false);
     }
@@ -703,10 +715,16 @@ void MainWindow::updateFanMode() const {
 void MainWindow::updateFanSpeedSettings() const {
     showFanModeAdvanced(operate.getFanMode() == FanMode::Advanced);
 
-    const QVector fan1SpeedSettings = operate.getFan1SpeedSettings();
-    const QVector fan1TempSettings = operate.getFan1TempSettings();
-    const QVector fan2SpeedSettings = operate.getFan2SpeedSettings();
-    const QVector fan2TempSettings = operate.getFan2TempSettings();
+    // Stored curves instead of the device's while restoring them is unfinished, also on Reset,
+    // so that applying keeps them.
+    const QVector fan1SpeedSettings =
+            operate.getFanCurveToEdit("Settings/fan1SpeedSettings", operate.getFan1SpeedSettings());
+    const QVector fan1TempSettings =
+            operate.getFanCurveToEdit("Settings/fan1TempSettings", operate.getFan1TempSettings());
+    const QVector fan2SpeedSettings =
+            operate.getFanCurveToEdit("Settings/fan2SpeedSettings", operate.getFan2SpeedSettings());
+    const QVector fan2TempSettings =
+            operate.getFanCurveToEdit("Settings/fan2TempSettings", operate.getFan2TempSettings());
 
     if (fan1SpeedSettings.size() != 7 ||
         fan2SpeedSettings.size() != 7 ||
@@ -916,7 +934,12 @@ void MainWindow::setFanSpeedSettings() const {
 
     // Keep the edited values on failure, so they can be corrected.
     if (applied) {
+        // A repaired curve switches the mode on again, which was held back because of it.
+        const bool switchOn = isRepairingFanCurve && Settings::getValue("Settings/fanModeAdvanced").toBool();
         isRepairingFanCurve = false;
+        showFanModeAdvanced(switchOn || operate.getFanMode() == FanMode::Advanced);
+        if (switchOn)
+            setFanModeAdvanced(true);
         // The sliders already show the applied curve, the helper's report redraws the rest.
         checkFanSettingsChanged();
     } else
@@ -948,7 +971,8 @@ void MainWindow::checkFanSettingsChanged() const {
                                     getFan2SpeedValues() != operate.getFan2SpeedSettings() ||
                                     getFan1TempValues() != operate.getFan1TempSettings() ||
                                     getFan2TempValues() != operate.getFan2TempSettings());
-    ui->fanSpeedApplyButton->setEnabled(fanSettingChanged);
+    // Applying also replaces a corrupt stored curve, even if the sliders match the device.
+    ui->fanSpeedApplyButton->setEnabled(fanSettingChanged || operate.hasUnrestoredFanSettings());
     ui->fanSpeedResetButton->setEnabled(fanSettingChanged);
 }
 
@@ -1011,8 +1035,12 @@ void MainWindow::timerSleepTimeout() {
     timeLastWatcherInterval = timeNow;
     if (msecsSinceTimeout > timerSleepWatcher.interval() + 5000) {
         // Went to sleep for at least 5 seconds
-        if (isActive) // nothing is written to an unsupported EC
+        if (isActive) { // nothing is written to an unsupported EC
             operate.handleWakeEvent();
+            // A failed restore is not always reported, and nothing else would refill the sliders then.
+            if (operate.hasUnrestoredFanSettings() && !ui->fanSpeedResetButton->isEnabled())
+                updateFanSpeedSettings();
+        }
     }
 }
 
@@ -1119,6 +1147,13 @@ void MainWindow::on_clearSettingsButton_clicked() const {
 void MainWindow::clearSettings() const {
     operate.waitForPendingCalls(); // or their replies would store old values again
     Settings::clear();
+    isRepairingFanCurve = false;
+    showFanModeAdvanced(operate.getFanMode() == FanMode::Advanced);
+    if (operate.hasUnrestoredFanSettings()) { // nothing stored is left to repair
+        operate.resetFanSettingsWarning();
+        updateFanSpeedSettings();
+        checkFanSettingsChanged();
+    }
     loadSettings();
 }
 

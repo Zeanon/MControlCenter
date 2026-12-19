@@ -424,7 +424,8 @@ bool Operate::setFanSettings(
     const QVector<int> &fan1Speed,
     const QVector<int> &fan2Speed,
     const QVector<int> &fan1Temp,
-    const QVector<int> &fan2Temp
+    const QVector<int> &fan2Temp,
+    const bool store
 ) const {
     if (!iface)
         return false;
@@ -465,10 +466,14 @@ bool Operate::setFanSettings(
         return false;
     }
 
-    Settings::setValue("Settings/fan1SpeedSettings", fan1Speed);
-    Settings::setValue("Settings/fan2SpeedSettings", fan2Speed);
-    Settings::setValue("Settings/fan1TempSettings", fan1Temp);
-    Settings::setValue("Settings/fan2TempSettings", fan2Temp);
+    if (store) {
+        Settings::setValue("Settings/fan1SpeedSettings", fan1Speed);
+        Settings::setValue("Settings/fan2SpeedSettings", fan2Speed);
+        Settings::setValue("Settings/fan1TempSettings", fan1Temp);
+        Settings::setValue("Settings/fan2TempSettings", fan2Temp);
+        corruptFanSettings = false;
+        fanRestoreFailed = false;
+    }
 
     // The helper reports the new curve only later, but the GUI redraws from this snapshot right away.
     auto *self = const_cast<Operate *>(this);
@@ -513,14 +518,16 @@ void Operate::restoreFanSettings() const {
     QVector<int> fan2Temp = getFan2TempSettings();
 
     bool hasFanSettings = false;
-    bool corruptFanSettings = false;
+    corruptFanSettings = false;
+    fanRestoreFailed = false;
 
     // Keep the device values for any curve whose stored setting is missing or corrupt.
-    const auto loadVector = [&hasFanSettings, &corruptFanSettings](const char *key, QVector<int> &target, const int size) {
+    const auto loadVector = [this, &hasFanSettings](const char *key, QVector<int> &target, const int size) {
         if (!Settings::isValueExist(key))
             return;
         const QVector<int> stored = Settings::getValueVector(key);
-        if (stored.size() != size) {
+        const bool outOfRange = std::any_of(stored.cbegin(), stored.cend(), [](const int v) { return v < 0 || v > 255; });
+        if (stored.size() != size || outOfRange) {
             corruptFanSettings = true;
             return;
         }
@@ -533,8 +540,12 @@ void Operate::restoreFanSettings() const {
     loadVector("Settings/fan1TempSettings", fan1Temp, fanTempSettingsCount);
     loadVector("Settings/fan2TempSettings", fan2Temp, fanTempSettingsCount);
 
-    // The intact curves are written even if another one is corrupt.
-    const bool written = !hasFanSettings || setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp);
+    // While advanced mode is already on, a corrupt stored curve stops all writing, so the running curve does not
+    // become a mix. Otherwise the intact ones are written. Nothing is stored, that stays for the user to apply.
+    const bool keepRunningCurve = corruptFanSettings && getFanMode() == FanMode::Advanced;
+    const bool written = keepRunningCurve || !hasFanSettings ||
+            setFanSettings(fan1Speed, fan2Speed, fan1Temp, fan2Temp, false);
+    fanRestoreFailed = !written;
     const bool curveApplied = written && !corruptFanSettings;
 
     if (!Settings::isValueExist("Settings/fanModeAdvanced")) {
@@ -555,6 +566,24 @@ void Operate::restoreFanSettings() const {
     if (advanced)
         onFailure = [self] { emit self->fanCurveFailed(); };
     setFanModeAdvanced(advanced, std::move(onFailure));
+}
+
+QVector<int> Operate::getFanCurveToEdit(const char *key, const QVector<int> &device) const {
+    if ((!corruptFanSettings && !fanRestoreFailed) || !Settings::isValueExist(key))
+        return device;
+    const QVector<int> stored = Settings::getValueVector(key);
+    const bool intact = stored.size() == device.size() &&
+            std::all_of(stored.cbegin(), stored.cend(), [](const int v) { return v >= 0 && v <= 255; });
+    return intact ? stored : device;
+}
+
+void Operate::resetFanSettingsWarning() const {
+    corruptFanSettings = false;
+    fanRestoreFailed = false;
+}
+
+bool Operate::hasUnrestoredFanSettings() const {
+    return corruptFanSettings || fanRestoreFailed;
 }
 
 void Operate::handleWakeEvent() const {
