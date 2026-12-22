@@ -1229,7 +1229,10 @@ void MainWindow::on_customBatteryApplyButton_clicked() const {
 }
 
 void MainWindow::on_clearSettingsButton_clicked() const {
-    if (QMessageBox::Yes == QMessageBox(QMessageBox::NoIcon, this->windowTitle(), tr("Do you really want to clear your settings?"), QMessageBox::Yes|QMessageBox::No).exec()) {
+    QMessageBox box(QMessageBox::NoIcon, this->windowTitle(), tr("Do you really want to clear your settings?"),
+                    QMessageBox::Yes | QMessageBox::No);
+    box.setDefaultButton(QMessageBox::No); // Enter must not discard anything by accident
+    if (box.exec() == QMessageBox::Yes) {
         clearSettings();
     }
 }
