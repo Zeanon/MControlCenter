@@ -2,6 +2,15 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE" sourcelanguage="en_US">
 <context>
+    <name>FanCurveWidget</name>
+    <message>
+        <source>Drag a point: up and down sets the speed, sideways the temperature.
+Keyboard: Page Up/Down selects a point, arrow keys move it, Esc deselects.</source>
+        <translation>Punkt ziehen: hoch und runter ändert die Drehzahl, seitwärts die Temperatur.
+Tastatur: Bild auf/ab wählt einen Punkt, die Pfeiltasten verschieben ihn, Esc wählt ihn ab.</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>EC Version:</source>
@@ -220,6 +229,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Optionen</translation>
+    </message>
+    <message>
+        <source>Unchecked: USB PowerShare only works on AC power</source>
+        <translation>Nicht angehakt: USB PowerShare funktioniert nur im Netzbetrieb</translation>
+    </message>
+    <message>
+        <source>PowerShare on battery</source>
+        <translation>PowerShare im Akkubetrieb</translation>
+    </message>
+    <message>
         <source>Automatic Profile Switching</source>
         <translation type="unfinished"></translation>
     </message>
@@ -240,6 +265,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Niedrig</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Hoch</translation>
+    </message>
+    <message>
         <source>ACPI_EC GitHub:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -250,6 +291,14 @@
     <message>
         <source>ec_sys</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Temperatur</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Drehzahl</translation>
     </message>
     <message>
         <source>Couldn&apos;t connect to UPower to get charger status.
@@ -324,6 +373,10 @@ Make sure that either Power Profiles Daemon or TuneD is installed and restart th
     <message>
         <source>Show    </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USB Power Share on battery</source>
+        <translation>USB Power Share im Akkubetrieb</translation>
     </message>
     <message>
         <source>Quit    </source>
