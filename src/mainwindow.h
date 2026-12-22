@@ -51,6 +51,7 @@ private:
     void showFanModeAdvanced(bool advanced) const;
     void selectBatteryThreshold(uint8_t value, BatteryThreshold choice) const;
     void showFanCurveError() const;
+    void createFanCurves() const;
     void updateConnectorColor() const;
     [[nodiscard]] bool isEcSupported();
     void loadSettings() const;

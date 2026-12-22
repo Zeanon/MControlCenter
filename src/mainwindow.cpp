@@ -20,6 +20,7 @@
 
 #include "./ui_mainwindow.h"
 #include "settings.h"
+#include "fancurvewidget.h"
 #include "helper/service.h"
 
 #include <QMessageBox>
@@ -42,6 +43,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     updateLinkRowHeights();
+    createFanCurves();
     updateConnectorColor();
 
     connect(&operate, &Operate::metricsUpdated,
@@ -987,6 +989,64 @@ void MainWindow::checkFanSettingsChanged() const {
 void MainWindow::showEvent(QShowEvent *event) {
     operate.startMonitoring();
     activateWindow();
+}
+
+// Each fan page shows the curve and, below it, the boxes to type its points in.
+// The sliders stay hidden but keep holding the speeds.
+void MainWindow::createFanCurves() const {
+    struct Fan {
+        QWidget *page;
+        QList<QSlider *> speeds;
+        QList<QSpinBox *> temps;
+        QList<QSpinBox *> speedBoxes;
+        QLabel *firstTemp; // the first point has no threshold of its own, only "below the second"
+    };
+    const Fan fans[] = {
+        {ui->tabWidgetPage1, {ui->fan1Speed1Slider, ui->fan1Speed2Slider, ui->fan1Speed3Slider, ui->fan1Speed4Slider, ui->fan1Speed5Slider, ui->fan1Speed6Slider, ui->fan1Speed7Slider},
+         {ui->fan1Speed2TempSpinBox, ui->fan1Speed3TempSpinBox, ui->fan1Speed4TempSpinBox, ui->fan1Speed5TempSpinBox, ui->fan1Speed6TempSpinBox, ui->fan1Speed7TempSpinBox},
+         {ui->fan1Speed1SpinBox, ui->fan1Speed2SpinBox, ui->fan1Speed3SpinBox, ui->fan1Speed4SpinBox, ui->fan1Speed5SpinBox, ui->fan1Speed6SpinBox, ui->fan1Speed7SpinBox},
+         ui->fan1Speed1TempLabel},
+        {ui->tabWidgetPage2, {ui->fan2Speed1Slider, ui->fan2Speed2Slider, ui->fan2Speed3Slider, ui->fan2Speed4Slider, ui->fan2Speed5Slider, ui->fan2Speed6Slider, ui->fan2Speed7Slider},
+         {ui->fan2Speed2TempSpinBox, ui->fan2Speed3TempSpinBox, ui->fan2Speed4TempSpinBox, ui->fan2Speed5TempSpinBox, ui->fan2Speed6TempSpinBox, ui->fan2Speed7TempSpinBox},
+         {ui->fan2Speed1SpinBox, ui->fan2Speed2SpinBox, ui->fan2Speed3SpinBox, ui->fan2Speed4SpinBox, ui->fan2Speed5SpinBox, ui->fan2Speed6SpinBox, ui->fan2Speed7SpinBox},
+         ui->fan2Speed1TempLabel}
+    };
+    QWidget *previous = ui->fanControlTabWidget;
+    const auto follow = [&previous](QWidget *next) {
+        QWidget::setTabOrder(previous, next);
+        previous = next;
+    };
+    for (const Fan &fan: fans) {
+        for (QWidget *control: fan.page->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
+            control->hide();
+        auto *layout = static_cast<QGridLayout *>(fan.page->layout());
+        const int columns = static_cast<int>(fan.speedBoxes.size());
+        auto *curve = new FanCurveWidget(fan.speeds, fan.temps, fan.page);
+        layout->addWidget(curve, 0, 0, 1, columns + 1);
+
+        const auto place = [layout](QWidget *widget, const int row, const int column) {
+            layout->removeWidget(widget);
+            layout->addWidget(widget, row, column, Qt::AlignCenter);
+            widget->show();
+        };
+        auto *tempTitle = new QLabel(tr("Temperature"), fan.page);
+        auto *speedTitle = new QLabel(tr("Speed"), fan.page);
+        layout->addWidget(tempTitle, 1, 0);
+        layout->addWidget(speedTitle, 2, 0);
+        place(fan.firstTemp, 1, 1);
+        for (int i = 0; i < fan.temps.size(); ++i)
+            place(fan.temps.at(i), 1, i + 2);
+        for (int i = 0; i < columns; ++i)
+            place(fan.speedBoxes.at(i), 2, i + 1);
+
+        follow(curve);
+        for (QSpinBox *box: fan.temps)
+            follow(box);
+        for (QSpinBox *box: fan.speedBoxes)
+            follow(box);
+    }
+    follow(ui->fanSpeedResetButton);
+    follow(ui->fanSpeedApplyButton);
 }
 
 // The angled lines in front of dependent options, halfway between the text and the background.

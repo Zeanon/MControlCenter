@@ -31,6 +31,7 @@ set(PROJECT_SOURCES
     src/main.cpp
     src/mainwindow.ui
     src/mainwindow.cpp src/mainwindow.h
+    src/fancurvewidget.cpp src/fancurvewidget.h
     src/operate.cpp src/operate.h
     src/powermonitor.cpp src/powermonitor.h
     src/settings.cpp src/settings.h
