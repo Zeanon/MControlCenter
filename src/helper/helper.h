@@ -76,6 +76,7 @@ public:
     [[nodiscard]] int getKeyboardBacklightMode() const;
     [[nodiscard]] int getKeyboardBrightness() const;
     [[nodiscard]] bool getUsbPowerShareState() const;
+    [[nodiscard]] bool getUsbPowerShareOnBatteryState() const;
     [[nodiscard]] bool getFnMetaSwapState() const;
     [[nodiscard]] bool getCoolerBoostState() const;
     [[nodiscard]] int getUserMode() const;
@@ -99,6 +100,7 @@ public slots:
     [[nodiscard]] bool toggleKeyboardBacklightMode();
     [[nodiscard]] bool setKeyboardBrightness(int value);
     [[nodiscard]] bool setUsbPowerShareState(bool enabled);
+    [[nodiscard]] bool setUsbPowerShareOnBatteryState(bool enabled);
     [[nodiscard]] bool setFnMetaSwapState(bool enabled);
     [[nodiscard]] bool setCoolerBoostState(bool enabled);
     [[nodiscard]] bool setTurboMode(bool enabled);

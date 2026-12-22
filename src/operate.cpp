@@ -142,6 +142,7 @@ bool Operate::updateEcData() {
         {"keyboardBacklightMode", snapshot.value("keyboardBacklightMode")},
         {"keyboardBrightness", snapshot.value("keyboardBrightness")},
         {"usbPowerShareState", snapshot.value("usbPowerShareState")},
+        {"usbPowerShareOnBatteryState", snapshot.value("usbPowerShareOnBatteryState")},
         {"fnMetaSwapState", snapshot.value("fnMetaSwapState")},
         {"coolerBoostState", snapshot.value("coolerBoostState")},
         {"userMode", snapshot.value("userMode")},
@@ -280,6 +281,10 @@ bool Operate::getUsbPowerShareState() const {
     return value(configurationSnapshot, "usbPowerShareState", false).toBool();
 }
 
+bool Operate::getUsbPowerShareOnBatteryState() const {
+    return value(configurationSnapshot, "usbPowerShareOnBatteryState", false).toBool();
+}
+
 bool Operate::getFnMetaSwapState() const {
     return value(configurationSnapshot, "fnMetaSwapState", false).toBool();
 }
@@ -391,6 +396,12 @@ void Operate::setKeyboardBrightness(const uint8_t value) const {
 void Operate::setUsbPowerShareState(const bool enabled) const {
     callAsync("setUsbPowerShareState", enabled, [enabled] {
         Settings::setValue("Settings/UsbPowerShare", enabled);
+    });
+}
+
+void Operate::setUsbPowerShareOnBatteryState(const bool enabled) const {
+    callAsync("setUsbPowerShareOnBatteryState", enabled, [enabled] {
+        Settings::setValue("Settings/UsbPowerShareOnBattery", enabled);
     });
 }
 
@@ -506,6 +517,8 @@ void Operate::loadSettings() const {
         setFnMetaSwapState(Settings::getValue("Settings/FnMetaSwap").toBool());
     if (Settings::isValueExist("Settings/UsbPowerShare"))
         setUsbPowerShareState(Settings::getValue("Settings/UsbPowerShare").toBool());
+    if (Settings::isValueExist("Settings/UsbPowerShareOnBattery"))
+        setUsbPowerShareOnBatteryState(Settings::getValue("Settings/UsbPowerShareOnBattery").toBool());
 
     restoreFanSettings();
 }

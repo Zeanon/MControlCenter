@@ -67,6 +67,7 @@ private:
     void updateKeyboardBacklightMode(const uint8_t &index) const;
     void updateKeyboardBrightness(const uint8_t &value) const;
     void updateUsbPowerShareState(const bool &state) const;
+    void updateUsbPowerShareOnBatteryState(const bool &state) const;
     void updateTurboMode(const bool &state) const;
     void updateFnMetaSwapState(const bool &state) const;
     void updateCoolerBoostState(const bool &state) const;
@@ -150,6 +151,7 @@ private:
     QAction *keyboardAutoOff = nullptr;
 
     QAction *usbPowerShareTrayAction = nullptr;
+    QAction *usbPowerShareOnBatteryTrayAction = nullptr;
     QAction *fnMetaSwapTrayAction = nullptr;
 
     QAction *restoreAction = nullptr;
@@ -169,6 +171,7 @@ private slots:
 
 
     void on_usbPowerShareCheckBox_clicked(const bool checked) const;
+    void on_usbPowerShareOnBatteryCheckBox_clicked(const bool checked) const;
     void on_turboModeCheckBox_clicked(const bool checked) const;
 
     void on_fnMetaSwapCheckBox_clicked(const bool checked) const;

@@ -103,6 +103,7 @@ namespace {
     constexpr uint8_t keyboardBacklightMaxState = 3;
     constexpr uint8_t usbPowerShareAddress = 0xBF;
     constexpr uint8_t usbPowerShareBit = 0x20;
+    constexpr uint8_t usbPowerShareOnBatteryBit = 0x10; // unset: only on AC power
     constexpr uint8_t coolerBoostAddress = 0x98;
     constexpr uint8_t coolerBoostBit = 0x80;
     constexpr uint8_t fnMetaSwapAddress = 0xE8;
@@ -253,6 +254,7 @@ QVariantMap Helper::getStatusSnapshot() {
     result.insert(QStringLiteral("keyboardBacklightMode"), getKeyboardBacklightMode());
     result.insert(QStringLiteral("keyboardBrightness"), getKeyboardBrightness());
     result.insert(QStringLiteral("usbPowerShareState"), getUsbPowerShareState());
+    result.insert(QStringLiteral("usbPowerShareOnBatteryState"), getUsbPowerShareOnBatteryState());
     result.insert(QStringLiteral("fnMetaSwapState"), getFnMetaSwapState());
     result.insert(QStringLiteral("coolerBoostState"), getCoolerBoostState());
     result.insert(QStringLiteral("userMode"), getUserMode());
@@ -284,6 +286,7 @@ QVariantMap Helper::getConfigurationSnapshot() const
     result.insert("keyboardBacklightMode", getKeyboardBacklightMode());
     result.insert("keyboardBrightness", getKeyboardBrightness());
     result.insert("usbPowerShareState", getUsbPowerShareState());
+    result.insert("usbPowerShareOnBatteryState", getUsbPowerShareOnBatteryState());
     result.insert("fnMetaSwapState", getFnMetaSwapState());
     result.insert("coolerBoostState", getCoolerBoostState());
     result.insert("userMode", getUserMode());
@@ -389,6 +392,10 @@ bool Helper::getUsbPowerShareState() const {
     return readValue(ecData(), usbPowerShareAddress) & usbPowerShareBit;
 }
 
+bool Helper::getUsbPowerShareOnBatteryState() const {
+    return readValue(ecData(), usbPowerShareAddress) & usbPowerShareOnBatteryBit;
+}
+
 bool Helper::getFnMetaSwapState() const {
     return readValue(ecData(), fnMetaSwapAddress) & fnMetaSwapBit;
 }
@@ -485,6 +492,16 @@ bool Helper::setUsbPowerShareState(const bool enabled) {
         return false;
     bool changed = false;
     const bool ok = writeBit(rw, usbPowerShareAddress, usbPowerShareBit, enabled, changed);
+    if (changed)
+        scheduleStatusCheck();
+    return ok;
+}
+
+bool Helper::setUsbPowerShareOnBatteryState(const bool enabled) {
+    if (!updateData())
+        return false;
+    bool changed = false;
+    const bool ok = writeBit(rw, usbPowerShareAddress, usbPowerShareOnBatteryBit, enabled, changed);
     if (changed)
         scheduleStatusCheck();
     return ok;

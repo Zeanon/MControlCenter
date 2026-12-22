@@ -351,6 +351,16 @@
              </widget>
             </item>
             <item>
+             <widget class="QCheckBox" name="usbPowerShareOnBatteryCheckBox">
+              <property name="toolTip">
+               <string>Unchecked: USB PowerShare only works on AC power</string>
+              </property>
+              <property name="text">
+               <string>PowerShare on battery</string>
+              </property>
+             </widget>
+            </item>
+            <item>
              <widget class="QCheckBox" name="fnMetaSwapCheckBox">
               <property name="toolTip">
                <string>Swap FN and Super buttons</string>

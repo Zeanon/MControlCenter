@@ -388,6 +388,7 @@ void MainWindow::updateConfiguration() const
     updateKeyboardBrightness(operate.getKeyboardBrightness());
 
     updateUsbPowerShareState(operate.getUsbPowerShareState());
+    updateUsbPowerShareOnBatteryState(operate.getUsbPowerShareOnBatteryState());
 
     updateTurboMode(operate.getTurboMode());
     updateFnMetaSwapState(operate.getFnMetaSwapState());
@@ -459,6 +460,7 @@ void MainWindow::loadConfigs() const {
     updateKeyboardBrightness(operate.getKeyboardBrightness());
 
     updateUsbPowerShareState(operate.getUsbPowerShareState());
+    updateUsbPowerShareOnBatteryState(operate.getUsbPowerShareOnBatteryState());
 
     updateTurboMode(operate.getTurboMode());
 
@@ -631,6 +633,11 @@ void MainWindow::updateKeyboardBrightness(const uint8_t &brightness) const {
 void MainWindow::updateUsbPowerShareState(const bool &state) const {
     ui->usbPowerShareCheckBox->setChecked(state);
     usbPowerShareTrayAction->setChecked(state);
+}
+
+void MainWindow::updateUsbPowerShareOnBatteryState(const bool &state) const {
+    ui->usbPowerShareOnBatteryCheckBox->setChecked(state);
+    usbPowerShareOnBatteryTrayAction->setChecked(state);
 }
 
 void MainWindow::updateTurboMode(const bool &state) const {
@@ -1162,6 +1169,11 @@ void MainWindow::on_usbPowerShareCheckBox_clicked(const bool checked) const {
     operate.setUsbPowerShareState(checked);
 }
 
+void MainWindow::on_usbPowerShareOnBatteryCheckBox_clicked(const bool checked) const {
+    updateUsbPowerShareOnBatteryState(checked);
+    operate.setUsbPowerShareOnBatteryState(checked);
+}
+
 void MainWindow::on_turboModeCheckBox_clicked(const bool checked) const {
     updateTurboMode(checked);
     operate.setTurboMode(checked);
@@ -1363,6 +1375,7 @@ void MainWindow::createTrayIcon() {
 
     miscTrayMenu = new QMenu(tr("Misc    "));
     miscTrayMenu->addAction(usbPowerShareTrayAction);
+    miscTrayMenu->addAction(usbPowerShareOnBatteryTrayAction);
     miscTrayMenu->addAction(fnMetaSwapTrayAction);
 
 
@@ -1457,10 +1470,14 @@ void MainWindow::createActions() {
     usbPowerShareTrayAction = new QAction(tr("USB Power Share"), this);
     usbPowerShareTrayAction->setCheckable(true);
 
+    usbPowerShareOnBatteryTrayAction = new QAction(tr("USB Power Share on battery"), this);
+    usbPowerShareOnBatteryTrayAction->setCheckable(true);
+
     fnMetaSwapTrayAction = new QAction(tr("FN ⇄ Meta"), this);
     fnMetaSwapTrayAction->setCheckable(true);
 
     connect(usbPowerShareTrayAction, &QAction::triggered, this, &MainWindow::on_usbPowerShareCheckBox_clicked);
+    connect(usbPowerShareOnBatteryTrayAction, &QAction::triggered, this, &MainWindow::on_usbPowerShareOnBatteryCheckBox_clicked);
     connect(fnMetaSwapTrayAction, &QAction::triggered, this, &MainWindow::on_fnMetaSwapCheckBox_clicked);
 
 

@@ -95,6 +95,7 @@ public:
     [[nodiscard]] uint8_t getKeyboardBacklightMode() const;
     [[nodiscard]] uint8_t getKeyboardBrightness() const;
     [[nodiscard]] bool getUsbPowerShareState() const;
+    [[nodiscard]] bool getUsbPowerShareOnBatteryState() const;
     [[nodiscard]] bool getFnMetaSwapState() const;
     [[nodiscard]] bool getCoolerBoostState() const;
     [[nodiscard]] bool getTurboMode() const;
@@ -106,6 +107,7 @@ public:
     void setKeyboardBacklightMode(uint8_t value) const;
     void setKeyboardBrightness(uint8_t value) const;
     void setUsbPowerShareState(bool enabled) const;
+    void setUsbPowerShareOnBatteryState(bool enabled) const;
     void setFnMetaSwapState(bool enabled) const;
     void setCoolerBoostState(bool enabled) const;
     void setTurboMode(bool enabled) const;
