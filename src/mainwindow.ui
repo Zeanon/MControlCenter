@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>580</width>
-    <height>480</height>
+    <width>620</width>
+    <height>600</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -21,14 +21,14 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>580</width>
-    <height>480</height>
+    <width>620</width>
+    <height>600</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>580</width>
-    <height>480</height>
+    <width>620</width>
+    <height>600</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -107,321 +107,338 @@
        </attribute>
        <layout class="QGridLayout" name="gridLayout_11">
         <item row="0" column="0">
-         <layout class="QGridLayout" name="gridLayout_12">
-          <item row="0" column="3">
-           <widget class="Line" name="line_6">
-            <property name="minimumSize">
-             <size>
-              <width>35</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Sunken</enum>
-            </property>
-            <property name="orientation">
-             <enum>Qt::Orientation::Vertical</enum>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="2">
-           <spacer name="horizontalSpacer_2">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item row="0" column="4">
-           <spacer name="horizontalSpacer">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item row="0" column="6">
-           <spacer name="horizontalSpacer_4">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>58</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item row="0" column="0">
-           <spacer name="horizontalSpacer_5">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item row="0" column="1">
-           <layout class="QGridLayout" name="gridLayout_8">
-            <item row="0" column="1">
-             <widget class="QLabel" name="batteryChargeLabel">
-              <property name="text">
-               <string>Battery charge:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="2">
-             <widget class="QLabel" name="batteryChargeValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QLabel" name="batteryThresholdLabel">
-              <property name="text">
-               <string>Battery threshold:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="2">
-             <widget class="QLabel" name="batteryThresholdValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QLabel" name="penChargeLabel">
-              <property name="text">
-               <string>Pen charge:</string>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="2">
-             <widget class="QLabel" name="penChargeValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="1">
-             <widget class="QLabel" name="cpuTempLabel">
-              <property name="text">
-               <string>CPU temp:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="2">
-             <widget class="QLabel" name="cpuTempValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="4" column="1">
-             <widget class="QLabel" name="gpuTempLabel">
-              <property name="text">
-               <string>GPU temp:</string>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="4" column="2">
-             <widget class="QLabel" name="gpuTempValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="5" column="1">
-             <widget class="QLabel" name="fan1Label">
-              <property name="text">
-               <string>Fan 1:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="5" column="2">
-             <widget class="QLabel" name="fan1ValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item row="6" column="1">
-             <widget class="QLabel" name="fan2Label">
-              <property name="text">
-               <string>Fan 2:</string>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="6" column="2">
-             <widget class="QLabel" name="fan2ValueLabel">
-              <property name="text">
-               <string notr="true">-</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
-              </property>
-              <property name="visible">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item row="0" column="5">
-           <layout class="QVBoxLayout" name="verticalLayout_2">
+          <widget class="QGroupBox" name="statusGroupBox">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="title">
+            <string>Status</string>
+           </property>
+           <layout class="QGridLayout" name="statusGroupBoxLayout" columnstretch="1,1">
             <property name="topMargin">
-             <number>1</number>
+             <number>4</number>
             </property>
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_5">
-              <item>
-               <widget class="QLabel" name="chargingStatusLabel">
-                <property name="text">
-                 <string>Charging status:</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="chargingStatusValueLabel">
-                <property name="text">
-                 <string notr="true">-</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignmentFlag::AlignJustify|Qt::AlignmentFlag::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
+            <property name="bottomMargin">
+             <number>12</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>4</number>
+            </property>
+            <item row="0" column="0" alignment="Qt::AlignmentFlag::AlignTop">
+             <layout class="QGridLayout" name="batteryStatusLayout" columnstretch="0,1">
+              <property name="horizontalSpacing">
+               <number>12</number>
+              </property>
+              <property name="verticalSpacing">
+               <number>4</number>
+              </property>
+               <item row="1" column="0">
+                <widget class="QLabel" name="batteryChargeLabel">
+                 <property name="text">
+                  <string>Battery charge:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QLabel" name="batteryChargeValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0">
+                <widget class="QLabel" name="batteryThresholdLabel">
+                 <property name="text">
+                  <string>Battery threshold:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QLabel" name="batteryThresholdValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="0">
+                <widget class="QLabel" name="chargingStatusLabel">
+                 <property name="text">
+                  <string>Charging status:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QLabel" name="chargingStatusValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0">
+                <widget class="QLabel" name="penChargeLabel">
+                 <property name="text">
+                  <string>Pen charge:</string>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="1">
+                <widget class="QLabel" name="penChargeValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
              </layout>
             </item>
-            <item>
-             <widget class="QCheckBox" name="usbPowerShareCheckBox">
-              <property name="text">
-               <string>USB PowerShare</string>
+            <item row="0" column="1" alignment="Qt::AlignmentFlag::AlignTop">
+             <layout class="QGridLayout" name="fanStatusLayout" columnstretch="0,1">
+              <property name="horizontalSpacing">
+               <number>12</number>
               </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="usbPowerShareOnBatteryCheckBox">
-              <property name="toolTip">
-               <string>Unchecked: USB PowerShare only works on AC power</string>
+              <property name="verticalSpacing">
+               <number>4</number>
               </property>
-              <property name="text">
-               <string>PowerShare on battery</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="fnMetaSwapCheckBox">
-              <property name="toolTip">
-               <string>Swap FN and Super buttons</string>
-              </property>
-              <property name="text">
-               <string>FN ⇄ Meta</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="turboModeCheckBox">
-              <property name="text">
-               <string>Maximum Performance</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_2">
-              <item>
-               <widget class="QLabel" name="label_19">
-                <property name="enabled">
-                 <bool>true</bool>
+               <item row="0" column="0">
+                <widget class="QLabel" name="cpuTempLabel">
+                 <property name="text">
+                  <string>CPU temp:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QLabel" name="cpuTempValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QLabel" name="gpuTempLabel">
+                 <property name="text">
+                  <string>GPU temp:</string>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QLabel" name="gpuTempValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0">
+                <widget class="QLabel" name="label_19">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>Current fan mode:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="1">
+                <widget class="QLabel" name="fanModeValueLabel">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="0">
+                <widget class="QLabel" name="fan1Label">
+                 <property name="text">
+                  <string>Fan 1:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="1">
+                <widget class="QLabel" name="fan1ValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="0">
+                <widget class="QLabel" name="fan2Label">
+                 <property name="text">
+                  <string>Fan 2:</string>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="1">
+                <widget class="QLabel" name="fan2ValueLabel">
+                 <property name="text">
+                  <string notr="true">-</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                 <property name="visible">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+              <item row="2" column="0">
+               <spacer name="temperatureFanSpacer">
+                <property name="orientation">
+                 <enum>Qt::Orientation::Vertical</enum>
                 </property>
-                <property name="text">
-                 <string>Current fan mode:</string>
+                <property name="sizeType">
+                 <enum>QSizePolicy::Policy::Fixed</enum>
                 </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="fanModeValueLabel">
-                <property name="enabled">
-                 <bool>true</bool>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>0</width>
+                  <height>10</height>
+                 </size>
                 </property>
-                <property name="text">
-                 <string notr="true">-</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignmentFlag::AlignJustify|Qt::AlignmentFlag::AlignVCenter</set>
-                </property>
-               </widget>
+               </spacer>
               </item>
              </layout>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="coolerBoostCheckBox">
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="text">
-               <string>Turbotastic</string>
-              </property>
-             </widget>
             </item>
            </layout>
-          </item>
-         </layout>
+          </widget>
         </item>
         <item row="1" column="0">
+          <widget class="QGroupBox" name="optionsGroupBox">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="title">
+            <string>Options</string>
+           </property>
+           <layout class="QGridLayout" name="optionsGroupBoxLayout" columnstretch="1,1">
+            <property name="topMargin">
+             <number>4</number>
+            </property>
+            <property name="bottomMargin">
+             <number>4</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>4</number>
+            </property>
+               <item row="0" column="0">
+                <widget class="QCheckBox" name="usbPowerShareCheckBox">
+                 <property name="text">
+                  <string>USB PowerShare</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <layout class="QHBoxLayout" name="usbPowerShareOnBatteryLayout">
+                 <item>
+                  <widget class="QLabel" name="usbPowerShareConnectorLabel">
+                   <property name="minimumSize">
+                    <size>
+                     <width>24</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>24</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="font">
+                    <font>
+                     <pointsize>14</pointsize>
+                    </font>
+                   </property>
+                   <property name="text">
+                    <string notr="true">└─</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignVCenter</set>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QCheckBox" name="usbPowerShareOnBatteryCheckBox">
+                   <property name="toolTip">
+                    <string>Unchecked: USB PowerShare only works on AC power</string>
+                   </property>
+                   <property name="text">
+                    <string>PowerShare on battery</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item row="0" column="1">
+                <widget class="QCheckBox" name="fnMetaSwapCheckBox">
+                 <property name="toolTip">
+                  <string>Swap FN and Super buttons</string>
+                 </property>
+                 <property name="text">
+                  <string>FN ⇄ Meta</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QCheckBox" name="coolerBoostCheckBox">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string>Turbotastic</string>
+                 </property>
+                </widget>
+               </item>
+           </layout>
+          </widget>
+        </item>
+        <item row="2" column="0">
          <widget class="Line" name="line_4">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
@@ -449,47 +466,20 @@
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
-         <widget class="QWidget" name="modeFormWidget" native="true">
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>25</height>
-           </size>
+        <item row="3" column="0">
+         <layout class="QHBoxLayout" name="followProfileLayout">
+          <property name="spacing">
+           <number>45</number>
           </property>
-          <layout class="QFormLayout" name="formLayout_5">
-           <property name="fieldGrowthPolicy">
-            <enum>QFormLayout::FieldGrowthPolicy::FieldsStayAtSizeHint</enum>
-           </property>
-           <property name="rowWrapPolicy">
-            <enum>QFormLayout::RowWrapPolicy::WrapLongRows</enum>
-           </property>
-           <property name="labelAlignment">
-            <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-           </property>
-           <property name="formAlignment">
-            <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
-           </property>
-           <property name="horizontalSpacing">
-            <number>45</number>
-           </property>
-           <property name="verticalSpacing">
-            <number>0</number>
-           </property>
-           <property name="leftMargin">
-            <number>15</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>15</number>
-           </property>
-           <property name="bottomMargin">
-            <number>5</number>
-           </property>
-           <item row="0" column="0">
-            <widget class="QCheckBox" name="autoPPDCheckBox">
+          <item>
+           <spacer name="followProfileLayoutLeftSpacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="autoPPDCheckBox">
              <property name="enabled">
               <bool>true</bool>
              </property>
@@ -497,16 +487,22 @@
               <string>Follow system's power profile</string>
              </property>
             </widget>
-           </item>
-          </layout>
-         </widget>
+          </item>
+          <item>
+           <spacer name="followProfileLayoutRightSpacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+         </layout>
         </item>
-        <item row="3" column="0">
+        <item row="4" column="0">
          <widget class="QWidget" name="modeFormWidget" native="true">
           <property name="maximumSize">
            <size>
             <width>16777215</width>
-            <height>165</height>
+            <height>210</height>
            </size>
           </property>
           <layout class="QFormLayout" name="formLayout_6">
@@ -523,7 +519,7 @@
             <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignBottom</set>
            </property>
            <property name="horizontalSpacing">
-            <number>45</number>
+            <number>20</number>
            </property>
            <property name="verticalSpacing">
             <number>5</number>
@@ -532,7 +528,7 @@
             <number>15</number>
            </property>
            <property name="topMargin">
-            <number>15</number>
+            <number>0</number>
            </property>
            <property name="rightMargin">
             <number>15</number>
@@ -565,14 +561,59 @@
               <string>Maximum performance at the cost of heat and increased power consumption</string>
              </property>
              <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignCenter</set>
+              <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
              </property>
             </widget>
            </item>
-           <item row="1" column="0">
+           <item row="1" column="0" colspan="2">
+            <layout class="QHBoxLayout" name="turboModeLayout">
+             <item>
+              <widget class="QLabel" name="turboModeConnectorLabel">
+               <property name="minimumSize">
+                <size>
+                 <width>24</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>24</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>14</pointsize>
+                </font>
+               </property>
+               <property name="text">
+                <string notr="true">└─</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignVCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="turboModeCheckBox">
+               <property name="text">
+                <string>Maximum Performance</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="turboModeSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item row="2" column="0">
             <widget class="QRadioButton" name="balancedModeRadioButton">
              <property name="minimumSize">
               <size>
@@ -585,7 +626,7 @@
              </property>
             </widget>
            </item>
-           <item row="1" column="1">
+           <item row="2" column="1">
             <widget class="QLabel" name="balancedModeDescription">
              <property name="minimumSize">
               <size>
@@ -597,14 +638,14 @@
               <string>The middle spot between fan noise and power usage</string>
              </property>
              <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignCenter</set>
+              <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
              </property>
             </widget>
            </item>
-           <item row="2" column="0">
+           <item row="3" column="0">
             <widget class="QRadioButton" name="silentModeRadioButton">
              <property name="minimumSize">
               <size>
@@ -617,7 +658,7 @@
              </property>
             </widget>
            </item>
-           <item row="2" column="1">
+           <item row="3" column="1">
             <widget class="QLabel" name="silentModeDescription">
              <property name="minimumSize">
               <size>
@@ -629,14 +670,14 @@
               <string>Low fan noise and moderate power usage</string>
              </property>
              <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignCenter</set>
+              <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
              </property>
             </widget>
            </item>
-           <item row="3" column="0">
+           <item row="4" column="0">
             <widget class="QRadioButton" name="ecoSilentModeRadioButton">
              <property name="minimumSize">
               <size>
@@ -649,7 +690,7 @@
              </property>
             </widget>
            </item>
-           <item row="3" column="1">
+           <item row="4" column="1">
             <widget class="QLabel" name="ecoSilentModeDescription">
              <property name="minimumSize">
               <size>
@@ -661,7 +702,7 @@
               <string>Limits performance and turns off fans at lower temperatures</string>
              </property>
              <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignCenter</set>
+              <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
              </property>
              <property name="wordWrap">
               <bool>true</bool>

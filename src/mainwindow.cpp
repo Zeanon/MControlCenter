@@ -42,6 +42,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     updateLinkRowHeights();
+    updateConnectorColor();
 
     connect(&operate, &Operate::metricsUpdated,
             this, &MainWindow::updateMetrics);
@@ -988,6 +989,26 @@ void MainWindow::showEvent(QShowEvent *event) {
     activateWindow();
 }
 
+// The angled lines in front of dependent options, halfway between the text and the background.
+void MainWindow::updateConnectorColor() const {
+    const QColor text = palette().color(QPalette::WindowText);
+    const QColor window = palette().color(QPalette::Window);
+    // textShare in quarters of the text color, the rest is background
+    const auto mix = [&text, &window](const int textShare) {
+        const auto channel = [textShare](const int fore, const int back) {
+            return (fore * textShare + back * (4 - textShare)) / 4;
+        };
+        return QColor(channel(text.red(), window.red()), channel(text.green(), window.green()),
+                      channel(text.blue(), window.blue()));
+    };
+    for (QLabel *label: {ui->usbPowerShareConnectorLabel, ui->turboModeConnectorLabel}) {
+        QPalette colors = label->palette();
+        colors.setColor(QPalette::WindowText, mix(2));
+        colors.setColor(QPalette::Disabled, QPalette::WindowText, mix(1)); // fades with its option
+        label->setPalette(colors);
+    }
+}
+
 void MainWindow::updateLinkRowHeights() const {
     // The layout would give these rows less than their size hint, which cuts off the links.
     for (QLabel *label: {ui->gitHubLabel, ui->gitHubValueLabel, ui->bugTrackerLabel,
@@ -1010,6 +1031,8 @@ void MainWindow::updateLinkRowHeights() const {
 
 void MainWindow::changeEvent(QEvent *event) {
     QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange)
+        updateConnectorColor();
     // The labels get their new font only after this event, so measure afterwards.
     if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
         QTimer::singleShot(0, this, &MainWindow::updateLinkRowHeights);
