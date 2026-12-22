@@ -19,6 +19,8 @@ public:
     FanCurveWidget(const QList<QSlider *> &speeds, const QList<QSpinBox *> &temps, QWidget *parent = nullptr);
 
     [[nodiscard]] QSize minimumSizeHint() const override { return {420, 280}; }
+    // Draws a smooth line through the points, on top of the steps the EC works in.
+    void setSmooth(bool enabled);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -45,6 +47,7 @@ private:
     bool moved = false; // past the jitter of a click
     bool movedSideways = false;
     bool dragging = false;
+    bool smooth = false;
 };
 
 #endif // FANCURVEWIDGET_H

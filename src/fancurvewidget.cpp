@@ -56,6 +56,11 @@ void FanCurveWidget::setThreshold(const int step, const int temp) const {
     temps.at(index)->setValue(lower <= upper ? qBound(lower, temp, upper) : temp);
 }
 
+void FanCurveWidget::setSmooth(const bool enabled) {
+    smooth = enabled;
+    update();
+}
+
 // Level at the first speed up to the first threshold, then a smooth line through the points.
 // Monotone cubic interpolation, so that it never swings beyond the two points it connects.
 QPainterPath FanCurveWidget::curvePath() const {
@@ -127,7 +132,7 @@ void FanCurveWidget::paintEvent(QPaintEvent *) {
                          temp == maxTemp ? QString("°C") : QString::number(temp));
     }
 
-    // The steps as the helper checks them: each speed holds up to the next threshold.
+    // The EC works in steps: each speed holds up to the next threshold.
     QPolygonF steps;
     double from = area.left();
     for (int step = 0; step < speeds.size(); ++step) {
@@ -136,12 +141,13 @@ void FanCurveWidget::paintEvent(QPaintEvent *) {
         steps << QPointF(from, y) << QPointF(to, y);
         from = to;
     }
-    painter.setPen(QPen(faded(90), 1));
+    painter.setPen(smooth ? QPen(faded(90), 1) : QPen(curve, 2));
     painter.drawPolyline(steps);
-
-    painter.setPen(QPen(curve, 2));
-    painter.setBrush(Qt::NoBrush);
-    painter.drawPath(curvePath());
+    if (smooth) {
+        painter.setPen(QPen(curve, 2));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawPath(curvePath());
+    }
 
     for (int step = 0; step < speeds.size(); ++step) {
         const bool active = isEnabled() && hasFocus() && step == selected;

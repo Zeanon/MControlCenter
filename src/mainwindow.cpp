@@ -283,6 +283,7 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::loadSettings() const {
+    ui->smoothFanCurveCheckBox->setChecked(Settings::getValue("Settings/SmoothFanCurve").toBool());
     on_autoAcDcProfilesGroupBox_clicked(Settings::getValue("Settings/autoAcDcProfilesState").toBool());
     if (!Settings::isValueExist("Settings/UserModeOnBattery")) {
         Settings::setValue("Settings/UserModeOnBattery", ui->userModeOnBatteryComboBox->currentIndex());
@@ -1039,12 +1040,17 @@ void MainWindow::createFanCurves() const {
         for (int i = 0; i < columns; ++i)
             place(fan.speedBoxes.at(i), 2, i + 1);
 
+        connect(ui->smoothFanCurveCheckBox, &QCheckBox::toggled, curve, &FanCurveWidget::setSmooth);
         follow(curve);
         for (QSpinBox *box: fan.temps)
             follow(box);
         for (QSpinBox *box: fan.speedBoxes)
             follow(box);
     }
+    connect(ui->smoothFanCurveCheckBox, &QCheckBox::clicked, this, [](const bool checked) {
+        Settings::setValue("Settings/SmoothFanCurve", checked);
+    });
+    follow(ui->smoothFanCurveCheckBox);
     follow(ui->fanSpeedResetButton);
     follow(ui->fanSpeedApplyButton);
 }

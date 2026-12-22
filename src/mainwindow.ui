@@ -2042,6 +2042,16 @@
             <item row="2" column="0">
              <layout class="QHBoxLayout" name="horizontalLayout">
               <item>
+               <widget class="QCheckBox" name="smoothFanCurveCheckBox">
+                <property name="toolTip">
+                 <string>Changes only the drawing, the fans still follow the steps.</string>
+                </property>
+                <property name="text">
+                 <string>Smooth curve</string>
+                </property>
+               </widget>
+              </item>
+              <item>
                <widget class="QPushButton" name="fanSpeedResetButton">
                 <property name="enabled">
                  <bool>false</bool>
@@ -2577,6 +2587,7 @@
   <tabstop>fan2Speed5Slider</tabstop>
   <tabstop>fan2Speed6Slider</tabstop>
   <tabstop>fan2Speed7Slider</tabstop>
+  <tabstop>smoothFanCurveCheckBox</tabstop>
   <tabstop>fanSpeedResetButton</tabstop>
   <tabstop>fanSpeedApplyButton</tabstop>
   <tabstop>bestMobilityRadioButton</tabstop>

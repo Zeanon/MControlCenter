@@ -13,6 +13,14 @@ Tastatur: Bild auf/ab wählt einen Punkt, die Pfeiltasten verschieben ihn, Esc w
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Smooth curve</source>
+        <translation>Weiche Kurve</translation>
+    </message>
+    <message>
+        <source>Changes only the drawing, the fans still follow the steps.</source>
+        <translation>Ändert nur die Darstellung, die Lüfter regeln weiterhin in Stufen.</translation>
+    </message>
+    <message>
         <source>EC Version:</source>
         <translation>EC Version:</translation>
     </message>
